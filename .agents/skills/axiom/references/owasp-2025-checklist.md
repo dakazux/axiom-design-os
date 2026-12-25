@@ -1,0 +1,38 @@
+# OWASP Top 10:2025 — build-time and review-time checklist
+
+## Every PR fills this table. Empty cell = BLOCK.
+
+| ID | Category | Status | Evidence |
+|---|---|---|---|
+| A01 | Broken Access Control (incl. SSRF) | [ ] | |
+| A02 | Security Misconfiguration | [ ] | |
+| A03 | Software Supply Chain Failures | [ ] | |
+| A04 | Insecure Design | [ ] | |
+| A05 | Injection | [ ] | |
+| A06 | Cryptographic Failures | [ ] | |
+| A07 | Authentication Failures | [ ] | |
+| A08 | Software or Data Integrity Failures | [ ] | |
+| A09 | Logging & Monitoring Failures | [ ] | |
+| A10 | Mishandling of Exceptional Conditions | [ ] | |
+
+Status values: `pass` | `fail` | `out-of-scope + reason`.
+
+## Category checks
+- A01: ownership checks, allowlisted user URLs, private/metadata IP blocking, server-side role checks.
+- A02: HSTS, nosniff, CSP frame-ancestors, no debug/admin consoles, no stack traces, CSP-safe token CSS.
+- A03: lockfile, frozen install, pinned CI actions, SBOM, dependency scan, provenance.
+- A04: threat model, abuse cases, rate limiting, resource limits.
+- A05: parameterized queries, output encoding, allowlist sanitization, no concatenated SQL/shell/templates.
+- A06: no MD5/SHA1 for security, secure cookies, TLS 1.2+, secrets out of code.
+- A07: 5 attempts/15 min, session rotation, MFA, stuffing mitigation, NIST-aligned password policy.
+- A08: signed CI/CD, no untrusted deserialization, verified updates and checksums.
+- A09: auth failure logs, alerts, structured logs, PII redaction.
+- A10: fail closed, no user stack traces, resource exhaustion controls, external-call timeouts/circuit breakers.
+
+## CI wiring
+```yaml
+- run: npm ci --ignore-scripts
+- run: node scripts/tell-score.mjs build/index.html
+- run: osv-scanner --recursive .
+- run: node scripts/motion-audit.mjs --url http://localhost:3000
+```

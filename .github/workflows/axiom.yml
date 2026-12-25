@@ -1,0 +1,52 @@
+name: AXIOM Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  axiom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies without scripts
+        run: npm ci --ignore-scripts --frozen-lockfile
+
+      - name: OSV scan
+        run: |
+          go install github.com/google/osv-scanner/cmd/osv-scanner@latest
+          osv-scanner --recursive .
+
+      - name: Generate CycloneDX SBOM
+        run: npx @cyclonedx/cyclonedx-npm --output-file sbom.json
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.json
+
+      - name: Tell Score
+        run: node .agents/skills/axiom/scripts/tell-score.mjs build/index.html
+
+      - name: Start server
+        run: npx serve build -l 3000 &
+
+      - name: Motion audit
+        run: |
+          npx playwright install chromium
+          node .agents/skills/axiom-effect-research/scripts/motion-audit.mjs --url http://localhost:3000
+
+      - name: Header check
+        run: |
+          curl -sI http://localhost:3000 | grep -i "x-content-type-options: nosniff"
+          curl -sI http://localhost:3000 | grep -i "content-security-policy"
