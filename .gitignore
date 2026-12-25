@@ -1,4 +1,4 @@
-.axiom/memory/
+.axiom/
 build/
 node_modules/
 sbom.json
