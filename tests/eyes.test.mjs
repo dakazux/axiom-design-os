@@ -33,6 +33,8 @@ test("review: a weak idea, a kind sum, a machine look or a missing reason keep i
   assert.match(task.out, /mobile-first-screen\.png/);
   const verdict = async change => { const r = good(version); change?.(r); put(dir, ".axiom/review.json", JSON.stringify(r)); return eyes(dir, "check", "p.html"); };
   const pass = await verdict(); assert.equal(pass.code, 0, pass.out); assert.match(pass.out, /0 warnings/);
+  const written = await verdict(r => { for (const k of names) r.scores[k].score = String(r.scores[k].score); }); assert.equal(written.code, 0, "\"2\" is a score too: " + written.out);
+  assert.match((await verdict(r => { r.scores.copy.score = "0, 1 or 2"; })).out, /no score with a reason for copy/);
   for (const [change, line] of [
     [r => { r.scores.type.score = 1; for (const k of names) if (k !== "type") r.scores[k].score = 2; }, /type 1 of 2/],
     [r => { r.by = "the builder"; }, /does not review it/], [r => { r.machine_made = "a little"; r.because = "stencil and hazard stripes"; }, /a little: "stencil/],

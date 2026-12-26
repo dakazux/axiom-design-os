@@ -144,11 +144,12 @@ until a page needs them. `axiom-design-review` is a separate reviewer agent.
 
 [superpowers](https://github.com/obra/superpowers) teaches an agent how to work: ask, plan, test,
 review. It has no design skill. AXIOM is about how the result looks, feels under a thumb and
-measures. They do not get in each other's way, and you can install both.
+measures.
 
-We compared them blind, two briefs and three judges. **AXIOM 2.2 lost, five verdicts to one:** better
-at finishing the task (9.2 against 7.5), weaker first impression (7.8 against 9.1). What we
-learned went into 2.3, which has not been compared yet. Numbers, method and limits:
+We compare them blind: two new briefs each time, three judges, shuffled letters.
+**AXIOM 2.2 lost, five verdicts to one. AXIOM 2.4 won, six to none,** ahead on average in all
+seven scores, at almost twice the tokens. Installing both cost the most and never beat AXIOM alone.
+Two briefs are a small test, and the judges were agents. Numbers, method and limits:
 [docs/benchmark.md](docs/benchmark.md).
 
 ## What it is not

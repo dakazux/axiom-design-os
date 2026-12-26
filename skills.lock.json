@@ -2,7 +2,7 @@
   "lockVersion": 1,
   "skills": {
     "axiom": {
-      "sha256": "e00495ab62712d714cf7ae65030a492c7481363c9ab8221d3be658f0042f229d",
+      "sha256": "dce48117d18111218b2fa545a293b3be373fb2addc3dd92db0cd3583f330b64e",
       "reach": [
         "environment",
         "network",
@@ -42,7 +42,7 @@
         "scripts/color.mjs": "4aa9d998383252649fa22c4444c737d7a1628e7e8f9acb5f25a014d1f1fb8cb7",
         "scripts/craft-audit.mjs": "20f374f504ba00cd01f36917dd98acb1812d9a36aec6e44b5e1d1d443fc3333a",
         "scripts/deal.mjs": "dec09d568eeefe9db39aa04773daf3e35699f1a3e45896dd08f4f2a0b5723585",
-        "scripts/eyes.mjs": "a539ee3df1fa9bc313243f043e65651994075edb55bd5af1820e8cdfede47ab9",
+        "scripts/eyes.mjs": "5be2ef5dacd93ae34a442304b03c96413552e7186b1a241b9368409ef9833786",
         "scripts/gate.mjs": "39ffd985d632c1fbdbfd959e20d9316f9e50b2839a484527ec8d5189583b5a72",
         "scripts/honesty-audit.mjs": "8e77eb5504e5436106e5452ea3b445613bc466b92259e1b44d643e38aa6842b8",
         "scripts/listen.mjs": "eb373f11f6a936b01216812ccdc9878053cac01593e377868e796d44e59c29ec",

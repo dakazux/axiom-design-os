@@ -37,10 +37,11 @@ npx github:dakazux/axiom-design-os gate sayfa.html
 
 ## Superpowers ile karşılaştırma
 
-Kör karşılaştırmada **AXIOM 2.2 kaybetti: altı karardan beşi superpowers'a gitti.** Görevi
-tamamlatmada daha iyiydi (9,2'ye 7,5), ilk izlenimde geride kaldı (7,8'e 9,1). Çıkan dersler
-2.3 sürümünde; bu sürüm henüz yeniden karşılaştırılmadı. Ayrıntılar:
-[docs/benchmark.md](docs/benchmark.md) (İngilizce). İkisi birlikte de kullanılabilir.
+Kör karşılaştırıyoruz: her seferinde iki yeni iş, üç hakem, karıştırılmış harfler.
+**AXIOM 2.2 altı karardan beşini kaybetti. AXIOM 2.4 altısını da kazandı:** yedi puanın
+yedisinde de ortalamada önde, ama neredeyse iki kat token harcayarak. İkisini birlikte kurmak
+en pahalısıydı ve tek başına AXIOM'u hiç geçemedi. İki iş küçük bir sınamadır, hakemler de
+insan değil ajandı. Yöntem, sayılar ve sınırlar: [docs/benchmark.md](docs/benchmark.md) (İngilizce).
 
 ## Ne değildir
 
