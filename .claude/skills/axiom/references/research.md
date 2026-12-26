@@ -7,6 +7,14 @@ about the last time they did the thing. Ask what happened, not what they would l
 Write each finding as *seen by whom, how often, what it changes*. If it changes
 nothing, drop it. Mark assumptions as assumptions.
 
+## Rehearse the task, then compare variants
+`node scripts/rehearse.mjs task.json <page> [variant...]` does one task under six
+conditions: thumb, bad signal, 320px, keyboard only, by role and name only, reduced
+motion. It reports where each got stuck, taps, key presses and screens scrolled. With
+several files it says which needs less effort. It repeats exactly, so run it after every
+change. Example: `examples/workshop/task.json` in the AXIOM repository. A difference of
+one tap is noise.
+
 ## Walkthrough with simulated visitors
 A cheap rehearsal, useful for finding dead ends. It is **not** user research. In the
 Agent A/B study simulated shoppers were more goal-directed and took fewer steps

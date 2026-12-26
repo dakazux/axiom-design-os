@@ -1,23 +1,26 @@
 #!/usr/bin/env node
 // AXIOM Gate: every audit in one run, reported as a profile, not one number.
 //
-//   node gate.mjs <file.html|url> [--spec motion-spec.json] [--tokens tokens.css] [--shots dir] [--waive id:reason]
+//   node gate.mjs <file.html|url> [--spec motion-spec.json] [--tokens tokens.css]
+//     [--src folder] [--task task.json] [--shots dir] [--waive id:reason]
+//     [--report profile.json] [--strict]
 //
+// --strict also asks for the papers: Design Read, security table, memory record.
 // Exit: 0 every gate passed | 1 something blocks | 2 could not run
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "./browser.mjs";
 
-const args = parseArgs(process.argv.slice(2));
+const args = parseArgs(process.argv.slice(2), ["strict"]);
 const target = args._[0];
 if (!target) {
-  console.error("Usage: node gate.mjs <file.html|url> [--spec motion-spec.json] [--shots dir] [--waive id:reason]");
+  console.error("Usage: node gate.mjs <file.html|url> [--spec motion-spec.json] [--tokens tokens.css] [--src folder] [--task task.json] [--strict]");
   process.exit(2);
 }
 const here = name => fileURLToPath(new URL(name, import.meta.url));
-const run = (script, extra = []) => new Promise(done => {
-  const child = spawn(process.execPath, [script, target, ...extra]);
+const run = (script, ...rest) => new Promise(done => {
+  const child = spawn(process.execPath, [script, ...rest]);
   let output = "";
   child.stdout.on("data", d => { output += d; });
   child.stderr.on("data", d => { output += d; });
@@ -25,30 +28,47 @@ const run = (script, extra = []) => new Promise(done => {
 });
 const motion = here("../../axiom-effect-research/scripts/motion-audit.mjs");
 
-// Frame rate is only honest when nothing else is running, so motion goes last.
+/** The order of work leaves papers behind. Missing paper, skipped step. */
+function papers() {
+  const lines = [], need = (ok, what) => { if (!ok) lines.push(`  FAIL  ${what}`); }, text = f => existsSync(f) ? readFileSync(f, "utf8") : "";
+  const read = text(".axiom/design-read.md"), security = text(".axiom/owasp.md"), memory = existsSync(".axiom/memory") && readdirSync(".axiom/memory").some(f => f.endsWith(".jsonl") && text(`.axiom/memory/${f}`).trim());
+  need((read.match(/^[\s>*-]*\**[A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ ]{3,}\**\s*:\s*\**\s*\S/gm) ?? []).length >= 5, "design-read: .axiom/design-read.md needs its five filled lines");
+  const rows = security.split("\n").filter(l => /^\|\s*\**A\d\d/.test(l));
+  need(rows.length === 10 && rows.every(l => l.split("|").slice(1, -1).every(c => c.trim())), "security: .axiom/owasp.md needs A01-A10 with no empty cell");
+  need(memory, "memory: no decision recorded yet (memory.mjs add)");
+  need(args.spec, "motion-spec: pass --spec");
+  return { code: lines.length ? 1 : 0, output: `Papers: ${lines.length ? "FAIL" : "PASS"}  (${lines.length} failures, 0 warnings)${lines.length ? `\n${lines.join("\n")}` : ""}` };
+}
+
 const jobs = [
-  ["tell", run(here("tell-score.mjs"), [].concat(args.waive ?? []).flatMap(w => ["--waive", w]))],
-  ["hand", run(here("mobile-audit.mjs"), ["--shots", args.shots ?? ".axiom/shots"])],
-  ["craft", run(here("craft-audit.mjs"))]
+  ["tell", run(here("tell-score.mjs"), target, ...[].concat(args.waive ?? []).flatMap(w => ["--waive", w]))],
+  ["hand", run(here("mobile-audit.mjs"), target, "--shots", args.shots ?? ".axiom/shots")],
+  ["craft", run(here("craft-audit.mjs"), target)],
+  ["access", run(here("access-audit.mjs"), target)]
 ];
-if (args.tokens) jobs.push(["colour", new Promise(done => {
-  const child = spawn(process.execPath, [here("color.mjs"), "lint", args.tokens]);
-  let output = "";
-  child.stdout.on("data", d => { output += d; }); child.stderr.on("data", d => { output += d; });
-  child.on("close", code => done({ code, output: output.trimEnd() }));
-})]);
+if (args.tokens) jobs.push(["colour", run(here("color.mjs"), "lint", args.tokens)]);
+if (args.src) jobs.push(["code", run(here("code-audit.mjs"), args.src)]);
+if (args.strict) jobs.push(["papers", papers()]);
 const profile = [];
 for (const [name, job] of jobs) profile.push({ name, ...await job });
+// Timing is only honest when nothing else is running, so these go last, one by one.
+if (args.task) profile.push({ name: "task", ...await run(here("rehearse.mjs"), args.task, target) });
+profile.push({ name: "speed", ...await run(here("vitals-audit.mjs"), target) });
 profile.push({ name: "motion", ...existsSync(motion)
-  ? await run(motion, args.spec ? ["--spec", args.spec] : [])
+  ? await run(motion, target, ...args.spec ? ["--spec", args.spec] : [])
   : { code: 2, output: "Motion Audit: axiom-effect-research is not installed next to axiom" } });
-const results = profile;
 
-console.log(results.map(r => r.output).join("\n\n"));
 const count = (r, word) => (r.output.match(new RegExp(`^  ${word}  `, "gm")) ?? []).length;
+for (const r of profile) {
+  r.result = r.code === 0 ? "pass" : r.code === 2 || r.code === 3 ? "not verified" : r.code === 15 ? "refactor" : "blocked";
+  r.failures = r.name === "task" ? (r.output.match(/^  STUCK/gm) ?? []).length : count(r, "FAIL"); r.warnings = count(r, "WARN");
+  r.note = r.name === "tell" ? r.output.match(/\d+\/100/)?.[0] ?? "" : r.name === "task" ? r.output.match(/\d+ of \d+ finished/)?.[0] ?? "" : `${r.failures} failures, ${r.warnings} warnings`;
+}
+console.log(profile.map(r => r.output).join("\n\n"));
 console.log("\nPROFILE");
-for (const r of profile) console.log(`  ${r.name.padEnd(8)} ${(r.code === 0 ? "pass" : r.code === 2 || r.code === 3 ? "not verified" : r.code === 15 ? "refactor" : "blocked").padEnd(13)} ${r.name === "tell" ? r.output.match(/\d+\/100/)?.[0] ?? "" : `${count(r, "FAIL")} failures, ${count(r, "WARN")} warnings`}`);
-const broken = results.some(r => r.code === 2 || r.code === 3);
-const blocked = results.some(r => r.code !== 0);
-console.log(`\nGATE: ${broken ? "NOT VERIFIED" : blocked ? "CLOSED" : "OPEN. Now look at the screenshots (references/critique.md)."}`);
+for (const r of profile) console.log(`  ${r.name.padEnd(8)} ${r.result.padEnd(13)} ${r.note}`);
+const broken = profile.some(r => r.result === "not verified"), blocked = profile.some(r => r.code !== 0);
+const gate = broken ? "NOT VERIFIED" : blocked ? "CLOSED" : "OPEN";
+console.log(`\nGATE: ${gate}${gate === "OPEN" ? ". Now look at the screenshots (references/critique.md)." : ""}`);
+if (args.report) writeFileSync(args.report, `${JSON.stringify({ target, date: new Date().toISOString(), gate, profile: Object.fromEntries(profile.map(({ name, result, failures, warnings, note }) => [name, { result, failures, warnings, note }])) }, null, 2)}\n`);
 process.exitCode = broken ? 2 : blocked ? 1 : 0;

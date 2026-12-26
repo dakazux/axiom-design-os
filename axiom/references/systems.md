@@ -26,6 +26,26 @@ Share of UI built from the system, overrides per component, time from proposal t
 release, days until products take an update, age of deprecated parts still in use.
 Overrides are feedback: five teams overriding one padding means it is wrong.
 
+## One source for tokens
+`tokens.css` is the source until a design tool or an app needs the same values. Then:
+
+```bash
+node scripts/tokens.mjs export tokens.css --out design/     # DTCG 2025.10, one file per theme
+node scripts/tokens.mjs drift tokens.css design/from-figma.json --theme light
+node scripts/tokens.mjs css design/light.tokens.json --dark design/dark.tokens.json --out tokens.css
+```
+
+- **Figma, Penpot:** import the DTCG files, or export theirs and run `drift`. It needs no
+  account. If a Figma connector is available, read the variables with it and save them as
+  DTCG first. Decide which side is the truth and write it in memory. Drift is a question
+  for the owner, not something to overwrite.
+- **Swift, Kotlin, React Native:** feed the same files to Style Dictionary 5
+  (`ios-swift`, `compose`, `react-native`). Do not write a converter.
+- **Retiring a token:** keep it, add `"$deprecated": "Use action"` and
+  `"$extensions": { "io.github.dakazux.axiom": { "supersededBy": "action" } }`.
+  `tokens.mjs check <file> --src src` fails while code still uses it. `$deprecated` is
+  the standard's; `supersededBy` is ours, other tools ignore it.
+
 ## Change without breaking
 Semantic versions. Deprecate with a replacement, a codemod and a date. Visual diffs
 on every component. A rebrand touches primitives only (`color-system.md`); if it

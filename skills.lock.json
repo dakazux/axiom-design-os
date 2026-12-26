@@ -1,0 +1,96 @@
+{
+  "lockVersion": 1,
+  "skills": {
+    "axiom": {
+      "sha256": "e6b223d516cb7e8fb4a66dfc5920f49968900071ea2b8392f8e0add25495a6b9",
+      "reach": [
+        "environment",
+        "network",
+        "shell",
+        "write"
+      ],
+      "hosts": [
+        "chromeuxreport.googleapis.com"
+      ],
+      "accepted": [],
+      "files": {
+        "SKILL.md": "b79bcfd2c8c6abc5f1229fdbacc0bad1d6088a99c729c5411b40f282cc61b322",
+        "references/ai-interfaces.md": "b78729fe23d3b93c031e048d0f0776ea3531140b82379c3f5829af05e8c90294",
+        "references/ai-tell-taxonomy.md": "9fb83f6a5ab511768c01169afc2186fbe29be9b7588e47dbf308aac5c278838a",
+        "references/code-hygiene.md": "8d3a2836925e6a919afe153a4ceef66de0b8bbcfcc5f2b2f66a237be758acc30",
+        "references/color-system.md": "5d7c46cafc80667c2cd57ffef8adea497eb1fe129e58314614755c439482f9a8",
+        "references/conformance.md": "66dfa8ceb6c2271a6c5ea45ca1553ce3a05e8fc3fa48a343669cef6d7e648f91",
+        "references/craft-floor.md": "ff6910e14a1c5cd4374f0f5e5ccb1d05c42eb8816bf5ce1f77c0e82b51fbaa6d",
+        "references/critique.md": "cb8586d398f6f040ace510008a594f1e70867625534f6b146777ccb17faf7849",
+        "references/data-viz.md": "018d132ccc95888f03c80d0f87ecf71e7cd7b7c361477c2b1db86efff74d69bd",
+        "references/design-read-template.md": "a2361c0ce509fd8b3879d5f095bf3e3ecc684277a6132165d256ac578a4291fe",
+        "references/directions.md": "9fd47aed109c7d8fc07c921caf6513d76d48e46df099dac6b9eec2c1d3564b5a",
+        "references/international.md": "c4a3040c05cb10ded3986a4db20ba457898524fbbb0fb26912db5cc173884eb5",
+        "references/logo-identity-system.md": "f3a2e44f24887119243560fd58410c863653d5ed125a022784109b1c0555dc70",
+        "references/maturity-rubric.md": "4da33f9476b0ca9ab490131a3bc15eb7caaabcf1b6b54ba54bfd3e17dbc81f52",
+        "references/memory-schema.md": "5e291691421255177ea6f8a8ed4e19f9317a18ad77ef5f44bce882fedd7813de",
+        "references/mobile.md": "698fdeda855f84d78e0fbcd9ecf7b2cb15943ba4292cf3335eab709123e8aac8",
+        "references/owasp-2025-checklist.md": "11212eb0458c1b99ea543a40a215d2dcaf3daf5ed788d63823ccc6e773d0791c",
+        "references/research.md": "ebb811e28cee28b761dc7c2ae4de88c0daa92b730971b7d4c0013a3ffba23b0b",
+        "references/states.md": "b0fc79d8089b53eedba45c7d8075f7ff910f08f9c9a6d6655dfe36f61cc4a197",
+        "references/systems.md": "9027d109d97d8cd54b55217f32bc6e2d53afd6a527b5fb84aecb473fd0e87c95",
+        "references/typography.md": "960bbb2b17fe40ec7ffa38e73261650cfb5dd7647dc885faeac275a08bf51366",
+        "scripts/access-audit.mjs": "6c01c9fc8c810c0204c6978e57b7d64e55921c2b09acf2c84ce987d642783008",
+        "scripts/browser.mjs": "c103935cfc0fb41ac7c15a055e786dfa7b0f2d9c02545dcda26c279c0813f45a",
+        "scripts/code-audit.mjs": "12935ef099e1bd6954b60ffe9917d878ba23551b68ab189f243293d84b50f91b",
+        "scripts/color.mjs": "5355a680c90ca012fa8a79da59ce1247879fefd5c324bd8e87adab2d5a3211e0",
+        "scripts/craft-audit.mjs": "55dfc9dd73d96d99f5f15770efcb38c8c7020881f31829f5ba13d43cb5b61d1d",
+        "scripts/deal.mjs": "1ab5f89cd2402f40ccd1db296fa7fbeb7afd212397369ecbc02cbceb94038a3d",
+        "scripts/gate.mjs": "147c2cc58357f8123b37744f71807f782ee7744e170d89f4d5edcbb50f394667",
+        "scripts/memory.mjs": "cdf981d2f43b6e9a7c170a00d9062cbfe3c81aae0b284e5023844be0c19836d7",
+        "scripts/mobile-audit.mjs": "efba2bc0b02e95821d000d6804457785526e539a6ec276ecb8aec28d3247320b",
+        "scripts/rehearse.mjs": "8cabfb04fe100662b4792b05274b85ef079845c392594363fc8ecfb7dd53c71d",
+        "scripts/tell-score.mjs": "a95f7754886577ad37bf6e3df3dcb5bb059a514dfda3dff8970a1f1dafb47a6a",
+        "scripts/tokens.mjs": "51e6dda21664b093dda8e25592686c64dc152378cbd9f184730c985fc04a6005",
+        "scripts/vitals-audit.mjs": "71b128835810d2b52769d784802327d98987ce22629ddc918cb39c365c593da6"
+      }
+    },
+    "axiom-effect-research": {
+      "sha256": "3306b488b7919e9e3a5886fa14054c1bc8b279bd51f3c4ff9ddb15f44c85ec53",
+      "reach": [
+        "network",
+        "shell",
+        "write"
+      ],
+      "hosts": [],
+      "accepted": [],
+      "files": {
+        "SKILL.md": "11fe308a86c740d1aefab5dbbb980600fc10718e9293b151453103741ff66919",
+        "effects/chapters.html": "4852ea5d371d3955e6affcefb0aeb5f6fc68331f0ca1ca66d76dbaf796091be2",
+        "effects/collapse.html": "b71562b4726124a1c01531ee62f4032e0fbb5c162d0d7f5581123d5d44142dd7",
+        "effects/deck.html": "8dbe168fa864e5e14585ade3f0e7d68a966e6d4a1efb776c5c0e8c4e82e2a3a2",
+        "effects/morph.html": "23c58924a7a0640223527c58bbd7e9a1e97dd83a60dc385e28e70a021d1151fa",
+        "effects/press.html": "e6f00470560dbe2124a39d1ee01d4f43700a953db7a035ed38e07ba6ed4eee13",
+        "effects/rail.html": "e3a4e416895cdb484b7833e91950be80379a543ec2d31dd70c9e5cd89e1eea0d",
+        "effects/relief.html": "3c53ed83ace2062ff5ad755276e456b16fa660fbd6857ae53443e664a3e57422",
+        "effects/scrub.html": "a75d43676603bc80efd291ba20f92872d9b8ca7147c315e7d3bf47c2fcd065f3",
+        "effects/sheet.html": "4d71d4c7d13670a69bf94f9b72195557aad612899ba7bf1a1d2377657fb07103",
+        "references/depth-and-senses.md": "34d29386e53d65e438559a7c867708a550e4724352e53ed7092eead1643cf7d9",
+        "references/effects.md": "6a86fa9c69d0ddfaa305a9e704488ad0133b48f73f63a4cf5ba15b91502c28e2",
+        "references/integration.md": "024ac3469d4d5ff0e2cdad197ef252588d81486a264765583a97cb3c64bc1fe4",
+        "references/motion-spec.md": "a7dfa523e17d5de767a6557b7c561a67a1d46b46efe262502ca6eff62eba2f03",
+        "references/stack-ladder.md": "e24e3ee1a9683a73b338a7eee9545b849b45f95107e62aadbe76b4b701a5ad8d",
+        "scripts/browser.mjs": "c103935cfc0fb41ac7c15a055e786dfa7b0f2d9c02545dcda26c279c0813f45a",
+        "scripts/motion-audit.mjs": "68c8d2bf2fd2d672bbca1565fd07d0050d2b2bdc053e76f6e624670e283a022c"
+      }
+    },
+    "axiom-gatekeeper": {
+      "sha256": "8a34bd5a8d0edbd67f438cb67c551a5473ea10886f2dd5b90982c633b61aa642",
+      "reach": [
+        "write"
+      ],
+      "hosts": [],
+      "accepted": [],
+      "files": {
+        "SKILL.md": "922df38e0b57215ef1c8152fc27e4dc2d4bd6a634e6bb7b358b17b1c58c463d0",
+        "references/skill-trust.md": "e15e97475f7d341fa81fe759923fdbe1daf9ddb5327eb2e2839224299feded78",
+        "scripts/skill-audit.mjs": "c23f2355aa7bd40868099052d654343c968dcd11a1773c9510cf079eaabea207"
+      }
+    }
+  }
+}

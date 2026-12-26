@@ -6,6 +6,11 @@ import { existsSync, readFile } from "node:fs";
 import { createServer } from "node:http";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 
+const launchOrExplain = chromium => options => chromium.launch(options).catch(error => {
+  console.error(`Chromium did not start: ${error.message.split("\n")[0]}\nTry: npx playwright install chromium`);
+  process.exit(2);
+});
+
 /** Find Playwright in the project, next to the skill, or installed globally. */
 export function loadPlaywright() {
   const bases = [join(process.cwd(), "noop.js"), import.meta.url];
@@ -16,7 +21,7 @@ export function loadPlaywright() {
     for (const name of ["playwright", "@playwright/test", "playwright-core"]) {
       try {
         const { chromium } = createRequire(base)(name);
-        if (chromium) return chromium;
+        if (chromium) return { launch: launchOrExplain(chromium) };
       } catch {}
     }
   }

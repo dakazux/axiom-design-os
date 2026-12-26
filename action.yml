@@ -1,0 +1,50 @@
+name: AXIOM design gate
+description: Opens a page as a phone and a desktop, measures it, and fails the check when a gate is closed.
+branding: { icon: eye, color: blue }
+inputs:
+  page:
+    description: Address or file to audit. Start your server in an earlier step.
+    required: true
+  spec:
+    description: Path to motion-spec.json
+  tokens:
+    description: Path to a CSS token file
+  src:
+    description: Source folder for the code audit
+  task:
+    description: Path to a rehearsal task.json
+outputs:
+  gate:
+    description: OPEN, CLOSED or NOT VERIFIED
+    value: ${{ steps.gate.outputs.gate }}
+runs:
+  using: composite
+  steps:
+    - name: Install the browser
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --ignore-scripts
+        npx playwright install --with-deps chromium
+    - name: Run the gate
+      id: gate
+      shell: bash
+      # Inputs arrive as variables, never pasted into the script.
+      env:
+        PAGE: ${{ inputs.page }}
+        SPEC: ${{ inputs.spec }}
+        TOKENS: ${{ inputs.tokens }}
+        SRC: ${{ inputs.src }}
+        TASK: ${{ inputs.task }}
+        HOME_OF_ACTION: ${{ github.action_path }}
+      run: |
+        args=("$PAGE" --shots "$RUNNER_TEMP/axiom-shots" --report "$RUNNER_TEMP/axiom.json")
+        [ -n "$SPEC" ] && args+=(--spec "$SPEC")
+        [ -n "$TOKENS" ] && args+=(--tokens "$TOKENS")
+        [ -n "$SRC" ] && args+=(--src "$SRC")
+        [ -n "$TASK" ] && args+=(--task "$TASK")
+        code=0
+        node "$HOME_OF_ACTION/.agents/skills/axiom/scripts/gate.mjs" "${args[@]}" | tee "$RUNNER_TEMP/axiom.txt" || code=${PIPESTATUS[0]}
+        { echo '## AXIOM design gate'; echo '~~~~text'; cat "$RUNNER_TEMP/axiom.txt"; echo '~~~~'; } >> "$GITHUB_STEP_SUMMARY"
+        echo "gate=$(grep -oE '^GATE: (OPEN|CLOSED|NOT VERIFIED)' "$RUNNER_TEMP/axiom.txt" | cut -c7-)" >> "$GITHUB_OUTPUT"
+        exit "$code"

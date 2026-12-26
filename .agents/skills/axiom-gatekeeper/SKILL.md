@@ -17,6 +17,14 @@ Decide whether the `axiom` skill runs before code is written. Do no design work 
 - A security constraint collides with a design choice
 - "Do better than this competitor"
 
+## Check the skills first
+Once per project, and after any skill was installed or updated:
+`node <this skill>/scripts/skill-audit.mjs check`
+- **PASS:** go on.
+- **BLOCKED, unknown or changed:** say which skill and which file, and do not load
+  that skill until the user has decided. Never run `lock` to make the message go away.
+- **No lock file:** say so in one line and go on. Offer `references/skill-trust.md`.
+
 ## Leave it closed
 Backend work, a bug in behaviour, a one-line copy or style fix inside an existing
 design. Match what is there.

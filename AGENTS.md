@@ -11,11 +11,11 @@
 
 ## Procedures
 - `.agents/skills/axiom/` — main engine (`scripts/gate.mjs` runs every check)
-- `.agents/skills/axiom-gatekeeper/` — gate decision
+- `.agents/skills/axiom-gatekeeper/` — gate decision, skill trust (`skill-audit.mjs`)
 - `.agents/skills/axiom-effect-research/` — motion spec and audit
 
 ## Definition of done
-Tell Score <15, craft-floor checklist complete, mobile and motion audits clean,
+Tell Score <15, craft-floor checklist complete, every row of the gate profile clean,
 one critique round on real screenshots, OWASP table filled, and a memory record
 written.
 

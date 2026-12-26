@@ -35,7 +35,9 @@ direction and the second with measurements plus your own eyes on screenshots.
    390px, start to finish, with a screenshot per step. Then do it badly: overshoot,
    skip a field, go back. Fix what made you pause (`references/critique.md`, part 0).
 8. **Gate.** `node $AXIOM/scripts/gate.mjs <file|url> --spec motion-spec.json --tokens tokens.css`
-   reports a profile (tell, hand, craft, colour, motion) and saves screenshots.
+   reports a profile (tell, hand, craft, access, colour, speed, motion) and saves
+   screenshots. Add `--src <folder>` for the code, `--task task.json` for a rehearsal,
+   `--strict` to prove no step was skipped.
 9. **Critique.** Open every screenshot and follow `references/critique.md`.
    Fix, then return to 8. At least one full round, always.
 10. **Security.** Fill the table in `references/owasp-2025-checklist.md`. A static
@@ -51,7 +53,10 @@ direction and the second with measurements plus your own eyes on screenshots.
 | charts, dashboards, metrics | `references/data-viz.md` |
 | an AI feature, agent or generated UI | `references/ai-interfaces.md` |
 | more than one language, RTL, or non-English text | `references/international.md` |
-| a shared component library | `references/systems.md` |
+| a shared component library, Figma, or tokens for other platforms | `references/systems.md` |
+| "how mature is our design system?" | `references/maturity-rubric.md` |
+| a codebase others will maintain | `references/code-hygiene.md` |
+| a buyer or law asking for proof of accessibility | `references/conformance.md` |
 | open questions about users, or a variant to rehearse | `references/research.md` |
 
 Audit of an existing page: 1, 2, 7, 8, 9, then fix what they show. No deal unless

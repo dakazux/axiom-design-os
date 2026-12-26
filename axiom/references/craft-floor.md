@@ -31,6 +31,11 @@ first scan drops to `partial` and the missing item is named explicitly.
 - [ ] Tab order matches visual order; no positive `tabindex`
 - [ ] `outline: none` banned without a real replacement
 - [ ] Focus indicator never removed
+- [ ] A focused element is never under a sticky bar (2.4.11)
+- [ ] Everything that is dragged can also be done with taps (2.5.7)
+- [ ] Targets at least 24x24 CSS px (2.5.8), 44 for thumbs
+
+`access-audit.mjs` walks the page by keyboard and measures these.
 
 ## 3. Motion timing
 
@@ -68,7 +73,7 @@ Everything in `mobile.md` is part of this floor. `mobile-audit.mjs` measures mos
 - [ ] Nothing from the "Never" list in `states.md`
 
 ## Weight
-Data costs people money and the grid energy. `craft-audit.mjs` measures it.
+Data costs people money and the grid energy. `vitals-audit.mjs` measures it.
 - [ ] Page under 1MB on a phone; over 2MB fails
 - [ ] Fonts under 120KB, images AVIF or WebP at the size shown
 - [ ] At most 3 other hosts; every third-party script has an owner and a reason
@@ -76,6 +81,6 @@ Data costs people money and the grid energy. `craft-audit.mjs` measures it.
 
 ## Performance floor
 - [ ] Total JS ≤170KB gzipped on marketing pages
-- [ ] LCP ≤2.5s on 4G mobile
-- [ ] CLS ≤0.1; INP ≤200ms
+- [ ] LCP ≤2.5s, INP ≤200ms, CLS ≤0.1. Over 4s, 500ms or 0.25 blocks
+- [ ] A lab number is a forecast. After launch read real visits: `vitals-audit.mjs <url> --field`
 - [ ] Motion uses `transform` / `opacity`, never layout properties.
