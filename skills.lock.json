@@ -2,7 +2,7 @@
   "lockVersion": 1,
   "skills": {
     "axiom": {
-      "sha256": "152f703a724942fe468cf68bec2ec36436f7db4db690e557a8ea4340055b6611",
+      "sha256": "e5509412676659ae060b74e49f66f7c88410ec70c1c6e9dc5939cf5b2639f1d5",
       "reach": [
         "environment",
         "network",
@@ -36,17 +36,17 @@
         "references/states.md": "006c3802921d537cef40c459e53725e59082a70ae6c2b391cbbb0782ec4b0c97",
         "references/systems.md": "72e8edcbfb51978a18016d2156a8b8b1f1d33b73ab9f9dc272f6ae32e2591439",
         "references/typography.md": "ef20d6109eebcb01a497ef061ab5244ead6a119572fd1bb71df592455d75c4fc",
-        "scripts/access-audit.mjs": "6c01c9fc8c810c0204c6978e57b7d64e55921c2b09acf2c84ce987d642783008",
-        "scripts/browser.mjs": "c103935cfc0fb41ac7c15a055e786dfa7b0f2d9c02545dcda26c279c0813f45a",
+        "scripts/access-audit.mjs": "6f29ea3efd7d6fdfc323f688a3e6b454d56040dcad92a7ac3743c5afc660e369",
+        "scripts/browser.mjs": "cf709b23fd4a26bf2e465a14958761f16af069bb0ab6c21c99fda78e6d34abc0",
         "scripts/code-audit.mjs": "12935ef099e1bd6954b60ffe9917d878ba23551b68ab189f243293d84b50f91b",
         "scripts/color.mjs": "4aa9d998383252649fa22c4444c737d7a1628e7e8f9acb5f25a014d1f1fb8cb7",
         "scripts/craft-audit.mjs": "20f374f504ba00cd01f36917dd98acb1812d9a36aec6e44b5e1d1d443fc3333a",
         "scripts/deal.mjs": "c55a3e7d8ec8174f7bdf686b27e43b7263ef8672c3bcf2d49f3311c57a018b7e",
         "scripts/gate.mjs": "ad051a86e2721d9e0a48821c917ffd82b75d481d7c2f6a51bc4880ab32dc5595",
-        "scripts/honesty-audit.mjs": "9cea0fdc67015eaeb0299cdfb5d9bdfbc76aa9a738d7e5a5ac0191fcd3ef1007",
+        "scripts/honesty-audit.mjs": "8e77eb5504e5436106e5452ea3b445613bc466b92259e1b44d643e38aa6842b8",
         "scripts/listen.mjs": "eb373f11f6a936b01216812ccdc9878053cac01593e377868e796d44e59c29ec",
         "scripts/memory.mjs": "cdf981d2f43b6e9a7c170a00d9062cbfe3c81aae0b284e5023844be0c19836d7",
-        "scripts/mobile-audit.mjs": "efba2bc0b02e95821d000d6804457785526e539a6ec276ecb8aec28d3247320b",
+        "scripts/mobile-audit.mjs": "1b44e7337b1a3fcad54b2bb90f224d1b580bf2c14f6a9ae0cafb5f75f5ad6237",
         "scripts/rehearse.mjs": "8cabfb04fe100662b4792b05274b85ef079845c392594363fc8ecfb7dd53c71d",
         "scripts/tell-score.mjs": "4ae9aecce164173aa688870e9d855c800e16dc3d5eeeb4e8fac86167f7db4dd2",
         "scripts/tokens.mjs": "aeae87f1be81fe9a6ae6d3a97aea0490a9294f340a51ffd5987faaababb6c340",
@@ -54,7 +54,7 @@
       }
     },
     "axiom-effect-research": {
-      "sha256": "b30bfc5a62b194f64c3d554386efcf5da73c7ab0bb4b95c7040b234a612cb437",
+      "sha256": "46e29986d8d374b499ae06c24c3afb5811d57d4082496cb46a4dcac9766518fc",
       "reach": [
         "network",
         "shell",
@@ -85,7 +85,7 @@
         "references/integration.md": "09a5db77cc5ec5913706973f6e3daa2e6875b0d5db4d1c931cca97649d3d229a",
         "references/motion-spec.md": "dd68b3b2ff7b540a737c3c7aac8935055e4835f400d3445da00b141f50789e3d",
         "references/stack-ladder.md": "e24e3ee1a9683a73b338a7eee9545b849b45f95107e62aadbe76b4b701a5ad8d",
-        "scripts/browser.mjs": "c103935cfc0fb41ac7c15a055e786dfa7b0f2d9c02545dcda26c279c0813f45a",
+        "scripts/browser.mjs": "cf709b23fd4a26bf2e465a14958761f16af069bb0ab6c21c99fda78e6d34abc0",
         "scripts/choreography.mjs": "a7acd3aa293a2aecb3755943db498409d2a81425ae218617798e6bca6b938b85",
         "scripts/motion-audit.mjs": "2b178f009bad07c32733ab428c4e53bdf969f95d7b0f5154488a9866cf2d98b5",
         "scripts/motion.mjs": "e6e203adf703ea8c6cb4da00dcb753331862fb5e98b435e552e9e3083d6a9174"

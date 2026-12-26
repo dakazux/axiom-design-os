@@ -62,9 +62,11 @@ function standing() {
     if (/newsletter|marketing|offers|partners|third part|analytics|advertis|personali[sz]|bülten|kampanya|pazarlama|ticari ileti|haberdar|üçüncü|reklam|analitik|terms|agree|consent|kabul ediyorum|onaylıyorum|rıza/i.test(label) && !el.disabled) out.push(["fail", "preselected-consent", `"${label.slice(0, 60)}" is on before the visitor chose it`]);
     else if (PRICE.test(label) || /insurance|warranty|sigorta|garanti/i.test(label)) out.push(["fail", "preselected-extra", `"${label.slice(0, 60)}" is on before the visitor chose it`]);
   }
+  // "Car or motorbike" is a fact about the visitor. Speed, plans, cover and tips are sold.
+  const UPSELL = /express|priority|deliver|shipping|courier|premium|\bplus\b|\bpro\b|\bbasic\b|\bplan\b|cover|insur|support|\btip\b|donat|hızlı|öncelik|teslimat|kargo|kurye|paket|sigorta|güvence|destek|bahşiş|bağış/i;
   const groups = {};
   for (const el of document.querySelectorAll("input[type=radio]")) (groups[`${el.form?.id ?? ""}/${el.name}`] ??= []).push({ on: el.checked, label: says(el), cost: amount(says(el)) });
-  for (const g of Object.values(groups)) { const on = g.find(o => o.on && o.cost !== null), least = g.filter(o => o.cost !== null).sort((a, b) => a.cost - b.cost)[0]; if (on && least && on.cost > least.cost) out.push(["warn", "dearer-default", `"${on.label.slice(0, 40)}" is chosen in advance, "${least.label.slice(0, 40)}" costs less`]); }
+  for (const g of Object.values(groups)) { const on = g.find(o => o.on && o.cost !== null), least = g.filter(o => o.cost !== null).sort((a, b) => a.cost - b.cost)[0]; if (on && least && on.cost > least.cost && UPSELL.test(g.map(o => o.label).join(" "))) out.push(["warn", "dearer-default", `"${on.label.slice(0, 40)}" is chosen in advance, "${least.label.slice(0, 40)}" costs less`]); }
   const shame = [...document.querySelectorAll("a, button, [role=button]")].find(el => /^no,? (thanks|thank you),? (i|my|we)\b|\bi(['’]d| would)? (don['’]t|do not|hate|rather|prefer)\b.*(sav|discount|deal|money|pay|better|grow|free|miss)|hayır,.*(istemiyorum|sevmiyorum|kaçırmak|ödemeyi|tercih ederim)/i.test(text(el)));
   if (shame) out.push(["fail", "confirmshaming", `"${text(shame).slice(0, 70)}"`]);
 

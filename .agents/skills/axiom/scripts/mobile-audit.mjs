@@ -8,7 +8,7 @@
 // Exit: 0 clean (warnings allowed) | 1 failures | 2 usage
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { requirePlaywright, toUrl, parseArgs, open, walk, MOBILE, DESKTOP } from "./browser.mjs";
+import { addRules, requirePlaywright, toUrl, parseArgs, open, walk, MOBILE, DESKTOP } from "./browser.mjs";
 
 const args = parseArgs(process.argv.slice(2), ["json"]);
 if (!args._[0]) {
@@ -196,9 +196,9 @@ try {
       await shoot(phone, `mobile-screen-${i + 1}`);
     }
     await phone.evaluate(() => { scrollTo({ top: 0, behavior: "instant" }); for (const el of document.body.querySelectorAll("*")) if (getComputedStyle(el).position === "fixed") el.dataset.axiomHidden = el.style.visibility || " "; });
-    const hide = await phone.addStyleTag({ content: "[data-axiom-hidden]{visibility:hidden!important}" });
+    await addRules(phone, "[data-axiom-hidden]{visibility:hidden!important}");
     await shoot(phone, "mobile-full", { fullPage: true });
-    await hide.evaluate(node => node.remove());
+    await phone.evaluate(() => { document.adoptedStyleSheets = document.adoptedStyleSheets.slice(0, -1); });
   }
   // Sheets and menus are where the task gets finished, so open each one too.
   const panels = await phone.locator("dialog:not([open]), [popover]").count();

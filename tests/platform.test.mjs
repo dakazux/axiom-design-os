@@ -46,6 +46,7 @@ run("an honest page with a real deadline, a clock and choices passes", async () 
   const dir = fresh(), page = html(`${TIMER("real", Date.now() + 5 * 3600e3)}<p>Open until 18:30:00</p><p>12 rooms, 3 with a balcony</p>
     <label><input type="checkbox"> Send me the newsletter</label><label><input type="checkbox" checked> Remember this device</label>
     <label><input type="radio" name="ship" checked> Pick up, free</label><label><input type="radio" name="ship"> Courier, €6</label>
+    <label><input type="radio" name="ride" checked> Car, €20</label><label><input type="radio" name="ride"> Motorbike, €8</label>
     <div>We use cookies for statistics. <button style="width:150px">Reject all</button> <button style="width:150px">Accept all</button></div>
     <a href="#">Start your free trial</a><p>30 days free, then €9 a month. Cancel any time.</p>
     <section class="chat"><p>You are talking to an AI. A person reads along on weekdays.</p><input type="text" aria-label="Message"></section>`);
@@ -130,4 +131,13 @@ run("weight: a broken promise fails, and grams follow the published model", asyn
   const kept = await node(dir, "vitals-audit.mjs", "heavy.html", "--budget", "page=100"), broken = await node(dir, "vitals-audit.mjs", "heavy.html", "--budget", "page=20");
   assert.equal(kept.code, 0, kept.out); assert.match(kept.out, /g CO2e a first visit \(estimate\)/);
   assert.equal(broken.code, 1); assert.match(broken.out, /page-budget: 59KB, promised 20KB/);
+});
+
+run("a page with a strict security policy can still be audited", async () => {
+  const dir = fresh();
+  put(dir, "app.css", "body{margin:0;font:18px/1.5 Georgia,serif;color:#1d292b;background:#fff}main{padding:24px}button{font:inherit;min-height:48px;padding:0 20px}.bar{position:fixed;left:0;right:0;bottom:0;padding:8px 24px;background:#fff}");
+  put(dir, "app.js", 'document.querySelector("button").onclick = () => { document.querySelector("[role=status]").textContent = "Saved"; };');
+  put(dir, "p.html", `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'"><title>Strict</title><link rel="stylesheet" href="app.css"></head><body><main><h1>Strict</h1>${"<p>Nothing here may load or run unless it comes from this folder.</p>".repeat(24)}<p role="status"></p></main><div class="bar"><button>Save</button></div><script src="app.js"></script></body></html>`);
+  const jobs = [["access-audit.mjs", "p.html"], ["mobile-audit.mjs", "p.html", "--shots", "shots"], ["craft-audit.mjs", "p.html"], ["tell-score.mjs", "p.html"], ["vitals-audit.mjs", "p.html"], ["honesty-audit.mjs", "p.html"], ["listen.mjs", "p.html", "--do", "button:Save; press"]];
+  for (const [i, r] of (await Promise.all(jobs.map(j => node(dir, ...j)))).entries()) { assert.notEqual(r.code, 2, `${jobs[i][0]}\n${r.out}`); assert.doesNotMatch(r.out, /Refused to|violates the following|^\s+at /m, jobs[i][0]); }
 });
