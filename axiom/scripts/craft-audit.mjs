@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// AXIOM Craft Audit: type, weight, stability, language and honesty, measured on
+// AXIOM Craft Audit: type, language and honesty, measured on
 // the running page at phone and desktop size.
 //
 //   node craft-audit.mjs <file.html|url> [--json]
@@ -12,7 +12,6 @@ if (!args._[0]) { console.error("Usage: node craft-audit.mjs <file.html|url> [--
 const url = await toUrl(args._[0]);
 const issues = [];
 const add = (level, area, id, detail) => { if (!issues.some(i => i.id === id)) issues.push({ level, area, id, detail: String(detail).replace(/\s+/g, " ").slice(0, 200) }); };
-const kb = n => `${Math.round(n / 1024)}KB`;
 
 function readType(name) {
   const out = [], text = el => el.textContent.replace(/\s+/g, " ").trim();
@@ -72,21 +71,9 @@ const browser = await requirePlaywright().launch();
 try {
   const phoneJob = (async () => {
     const page = await browser.newPage(MOBILE);
-    const requests = [];
-    page.on("requestfinished", async r => {
-      const promise = (async () => {
-        const [sizes, response] = await Promise.all([r.sizes().catch(() => null), r.response().catch(() => null)]);
-        const bytes = sizes?.responseBodySize || (await response?.body().catch(() => null))?.length || 0;
-        return { url: r.url(), kind: r.resourceType(), type: response?.headers()["content-type"] ?? "", bytes };
-      })();
-      requests.push(promise);
-    });
-    await page.addInitScript(() => { window.__cls = 0; new PerformanceObserver(list => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
     await open(page, url);
     await walk(page);
     const found = [...await page.evaluate(readType, "phone"), ...await page.evaluate(readHonesty)];
-    const cls = await page.evaluate(() => window.__cls);
-    if (cls > 0.1) found.push(["fail", "stability", "layout-shift", `CLS ${cls.toFixed(2)}, limit 0.1; reserve space for images and fonts`]);
 
     // Which fonts really drew the headline? A second one means missing glyphs.
     const cdp = await page.context().newCDPSession(page);
@@ -100,17 +87,6 @@ try {
       const families = new Set(fonts.map(f => f.familyName));
       if (plain && families.size > 1) found.push(["fail", "type", "missing-glyphs", `first ${selector} is drawn with ${[...families].join(" + ")}; the subset lacks some letters`]);
     }
-
-    const loaded = await Promise.all(requests), sum = list => list.reduce((n, r) => n + r.bytes, 0);
-    const total = sum(loaded), js = loaded.filter(r => r.kind === "script"), fonts = loaded.filter(r => r.kind === "font");
-    if (total > 2 * 2 ** 20) found.push(["fail", "weight", "page-over-2mb", kb(total)]);
-    else if (total > 2 ** 20) found.push(["warn", "weight", "page-over-1mb", kb(total)]);
-    if (sum(js) > 170 * 1024) found.push(["warn", "weight", "script-weight", `${kb(sum(js))} as served, budget 170KB compressed`]);
-    if (sum(fonts) > 120 * 1024) found.push(["warn", "weight", "font-weight", `${kb(sum(fonts))} in ${fonts.length} files, budget 120KB; subset them`]);
-    const old = loaded.filter(r => r.kind === "image" && /png|jpe?g|gif/.test(r.type || r.url) && r.bytes > 100 * 1024);
-    if (old.length) found.push(["warn", "weight", "image-format", `${old.length} image(s) over 100KB as PNG/JPEG; use AVIF or WebP`]);
-    const hosts = /^https?:/.test(url) ? new Set(loaded.filter(r => /^https?:/.test(r.url)).map(r => new URL(r.url).host).filter(h => h !== new URL(url).host)) : new Set(loaded.filter(r => /^https?:/.test(r.url)).map(r => new URL(r.url).host));
-    if (hosts.size > 3) found.push(["warn", "weight", "third-parties", `${hosts.size} other hosts: ${[...hosts].slice(0, 4).join(", ")}`]);
 
     // Would the layout survive another language?
     const before = await page.evaluate(readLayout);
@@ -127,18 +103,17 @@ try {
     if (before.over <= 1 && long.over > 1) found.push(["warn", "language", "long-text-overflow", `too wide when words are 35% longer, at ${long.culprit}`]);
     const cut = long.clipped.filter(t => !before.clipped.includes(t));
     if (cut.length) found.push(["warn", "language", "long-text-clipped", cut.join(" | ")]);
-    return { found, stats: `${kb(total)} total, ${kb(sum(js))} script, ${kb(sum(fonts))} fonts, ${loaded.length} requests, CLS ${cls.toFixed(2)}` };
+    return found;
   })();
   const deskJob = (async () => { const page = await browser.newPage(DESKTOP); await open(page, url); return page.evaluate(readType, "desktop"); })();
   const [phone, desk] = await Promise.all([phoneJob, deskJob]);
-  for (const i of [...phone.found, ...desk]) add(...i);
-  var stats = phone.stats;
+  for (const i of [...phone, ...desk]) add(...i);
 } finally { await browser.close(); }
 
 const failed = issues.filter(i => i.level === "fail").length;
-if (args.json) console.log(JSON.stringify({ url, stats, issues }, null, 2));
+if (args.json) console.log(JSON.stringify({ url, issues }, null, 2));
 else {
-  console.log(`Craft Audit: ${failed ? "FAIL" : "PASS"}  (${failed} failures, ${issues.length - failed} warnings)\n  ${stats}`);
+  console.log(`Craft Audit: ${failed ? "FAIL" : "PASS"}  (${failed} failures, ${issues.length - failed} warnings)`);
   for (const i of issues.sort((a, b) => a.level.localeCompare(b.level))) console.log(`  ${i.level.toUpperCase()}  ${i.area}/${i.id}: ${i.detail}`);
 }
 process.exitCode = failed ? 1 : 0;

@@ -1,0 +1,15 @@
+{
+  "goal": "find the price of a jumping chain and book a drop-off",
+  "clock": "2026-03-10T10:00:00+03:00",
+  "timezone": "Europe/Istanbul",
+  "steps": [
+    { "tap": "Zincir atıyor" },
+    { "see": "620 ₺" },
+    { "tap": "Fişe ekle" },
+    { "tap": "Saat seç" },
+    { "tap": "12:00 bırak" },
+    { "fill": { "Adın": "Deneme", "Cep telefonun": "05000000000" } },
+    { "tap": "Yer ayır" },
+    { "see": "Dükkânda ödersin" }
+  ]
+}

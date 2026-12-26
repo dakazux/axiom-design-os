@@ -2,6 +2,7 @@
 // Sources: .agents/skills and agents. Copies: .claude/ and the root skill folders.
 //   node scripts/sync-skills.mjs          write the copies
 //   node scripts/sync-skills.mjs --check  exit 1 if a copy differs
+import { execFileSync } from "node:child_process";
 import { cpSync, readdirSync, readFileSync, rmSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,4 +24,5 @@ for (const [source, copies] of pairs) {
   }
 }
 if (stale) { console.error("Run: npm run sync"); process.exit(1); }
+execFileSync(process.execPath, [join(root, ".agents/skills/axiom-gatekeeper/scripts/skill-audit.mjs"), check ? "check" : "lock", ".agents/skills"], { cwd: root, stdio: ["ignore", "ignore", "inherit"] });
 console.log(check ? "Copies match .agents/skills." : "Copies written.");

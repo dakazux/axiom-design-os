@@ -5,6 +5,10 @@ AXIOM was built as an original synthesis, inspired by:
 - obra/superpowers — skill architecture and progressive-disclosure pattern
 - ai-design-tells — 27-tell taxonomy idea and 0–100 score
 - OWASP Top 10:2025 — security checklist categories; see https://owasp.org/Top10/2025/
+- OWASP Agentic Skills Top 10 (draft) — names of the risks in the skill check
+- Snyk, ToxicSkills (February 2026) — figures on public skills
+- Google web-vitals (Apache-2.0) — thresholds and how INP and CLS are defined
+- Design Tokens Community Group, Format 2025.10 — token file format
 - Rauno Freiberg (interfaces) and Emil Kowalski — craft-floor interaction principles
 - GSAP, Lenis, and Three.js — motion stack references
 

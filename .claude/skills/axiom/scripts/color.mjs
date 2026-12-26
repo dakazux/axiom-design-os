@@ -61,10 +61,11 @@ export const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].
 // Machado, Oliveira and Fernandes 2009, severity 1.0, linear RGB.
 const CVD = {
   protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
-  deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]]
+  deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+  tritan: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]]
 };
 const seenAs = (color, kind) => lab(CVD[kind].map(row => clamp(row.reduce((sum, k, i) => sum + k * srgb(color)[i], 0))));
-/** Smallest OKLab distance two colours keep under red-green colour blindness. */
+/** Smallest OKLab distance two colours keep under any of the three kinds of colour blindness. */
 export const cvdDistance = (a, b) => Math.min(...Object.keys(CVD).map(k => { const [p, q] = [seenAs(a, k), seenAs(b, k)]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }));
 
 const LIGHT = [0.988, 0.972, 0.945, 0.915, 0.88, 0.835, 0.77, 0.66, null, null, 0.5, 0.27];
@@ -137,7 +138,7 @@ export function lint(source) {
   const issues = [], add = (level, id, detail) => issues.push({ level, id, detail });
   const tokens = [];
   let dark = false, depth = 0;
-  for (const line of source.replace(/\/\*[\s\S]*?\*\//g, "").split("\n")) {
+  for (const line of source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/([^;{}\s])\s*}/g, "$1;}").replace(/([{};])/g, "$1\n").split("\n")) {
     if (/prefers-color-scheme:\s*dark|\.dark\b|data-theme=["']?dark/.test(line)) { dark = true; depth = 0; }
     const m = line.match(/--([\w-]+)\s*:\s*([^;]+);/);
     if (m && !/var\(|gradient/.test(m[2])) { const color = parse(m[2]); if (color) tokens.push({ name: m[1], raw: m[2].trim(), color, theme: dark ? "dark" : "light" }); }
@@ -155,7 +156,7 @@ export function lint(source) {
     const set = tokens.filter(t => t.theme === theme);
     const state = Object.fromEntries(["danger|error", "success|positive", "warning|caution"].map(words => [words.split("|")[0], set.find(t => new RegExp(`^(?!on-)(.*-)?(${words})(-(9|500|600|solid))?$`).test(t.name))]).filter(([, t]) => t));
     const names = Object.keys(state);
-    names.forEach((a, i) => names.slice(i + 1).forEach(b => { const d = cvdDistance(state[a].color, state[b].color); if (d < 0.1) add("fail", "colour-blind-collision", `${theme}: ${a} and ${b} are ${d.toFixed(3)} apart for red-green colour blindness, need 0.1. Separate their lightness`); }));
+    names.forEach((a, i) => names.slice(i + 1).forEach(b => { const d = cvdDistance(state[a].color, state[b].color); if (d < 0.1) add("fail", "colour-blind-collision", `${theme}: ${a} and ${b} are ${d.toFixed(3)} apart for colour-blind visitors, need 0.1. Separate their lightness`); }));
     // Ladders: any family with 5+ numbered steps.
     const families = {};
     for (const t of set) { const m = t.name.match(/^(.*)-(\d+)$/); if (m) (families[m[1]] ??= []).push([+m[2], t.color]); }

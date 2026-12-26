@@ -17,46 +17,70 @@ Three ideas do the work:
 
 ## Install
 
-Claude Code plugin:
+**Any project, one command.** Copies the skills, pins them, adds a section to
+`AGENTS.md`, and installs Playwright. It never overwrites a skill you changed.
+
+```bash
+npx github:dakazux/axiom-design-os init
+```
+
+`--ci` adds a workflow, `--dry` only shows what would happen, `--no-browser` skips
+Playwright.
+
+**Claude Code plugin:**
 
 ```
 /plugin install axiom-design-os --marketplace dakazux/axiom-design-os
 ```
 
-Any other agent: copy the three folders in `.agents/skills/` into your project's
-skills folder. The gates need Playwright in the project:
+**MCP server,** for editors without skills. Example for Claude Code:
 
 ```bash
-npm install -D playwright && npx playwright install chromium
+claude mcp add axiom -- npx -y github:dakazux/axiom-design-os mcp
+```
+
+**GitHub Action.** Pin it to a commit you have read:
+
+```yaml
+- uses: dakazux/axiom-design-os@<commit>
+  with:
+    page: http://localhost:3000
 ```
 
 Then ask for a page, or call `/axiom`.
 
+## The profile
+
+`gate` opens the page and reports each row on its own. No average hides a failure.
+
+| Row | Asks |
+|---|---|
+| tell | does it look generated? |
+| hand | does it work for a thumb, at 320px, in landscape? |
+| craft | type, language, honesty |
+| access | keyboard, focus, names, text spacing (WCAG 2.2) |
+| speed | LCP, INP, CLS, page weight on a slow phone |
+| motion | frame rate, reduced motion, the motion spec |
+| colour, code, task, papers | with `--tokens`, `--src`, `--task`, `--strict` |
+
 ## Use the scripts alone
 
-From a checkout of this repository:
-
 ```bash
-# everything at once, plus screenshots in .axiom/shots
-node .agents/skills/axiom/scripts/gate.mjs https://example.com
-
-# one at a time
-node .agents/skills/axiom/scripts/tell-score.mjs page.html
-node .agents/skills/axiom/scripts/mobile-audit.mjs page.html
-node .agents/skills/axiom-effect-research/scripts/motion-audit.mjs page.html --spec motion-spec.json
-
-node .agents/skills/axiom/scripts/craft-audit.mjs page.html
-
-# three directions to choose from
-node .agents/skills/axiom/scripts/deal.mjs --register cinematic
-
-# one colour in, a checked light and dark token system out
-node .agents/skills/axiom/scripts/color.mjs build --seed "#1f6f5c" --out tokens.css
-node .agents/skills/axiom/scripts/color.mjs lint tokens.css
-
-# design decisions as a graph: what rests on what
-node .agents/skills/axiom/scripts/memory.mjs recall brand.accent
+npx github:dakazux/axiom-design-os gate page.html
 ```
+
+Or from a checkout, with `npm run axiom -- <command>`:
+
+| Command | Does |
+|---|---|
+| `gate`, `tell`, `mobile`, `craft`, `access`, `vitals`, `motion`, `code` | one audit, or all |
+| `access page.html --report acr.md` | draft conformance report, 55 WCAG 2.2 criteria |
+| `rehearse task.json a.html b.html` | one task under six conditions, variants compared |
+| `deal --register cinematic` | three directions to choose from |
+| `color build --seed "#1f6f5c"` | one colour in, a checked token system out |
+| `tokens export`, `css`, `check`, `drift` | DTCG in and out, retired tokens, Figma drift |
+| `memory recall brand.accent` | design decisions: what rests on what |
+| `skills inventory`, `lock`, `check` | which agent skills are here, and did they change? |
 
 Tell Score: under 15 passes, 15-30 asks for a refactor, over 30 blocks.
 
@@ -86,15 +110,16 @@ Open these files in a browser, ideally on a phone.
 ## Knowledge, loaded only when needed
 
 Colour systems, typography, states and dark patterns, critique, AI and generated
-interfaces, languages and RTL, charts, design systems, research and simulated
-walkthroughs, depth, sound and touch. One skill routes to them, so they cost nothing
+interfaces, languages and RTL, charts, design systems and their maturity, code hygiene,
+proof of accessibility, research and simulated walkthroughs, depth, sound and touch. One skill routes to them, so they cost nothing
 until a page needs them. `axiom-design-review` is a separate reviewer agent.
 
 ## Layout
 
 - `.agents/skills/` is the source. `.claude/skills/` and the three root folders are
   copies; `npm run sync` writes them.
-- `agents/` holds the reviewer agent.
+- `agents/` holds the reviewer agent, `bin/` the command line and MCP server,
+  `action.yml` the GitHub Action.
 - `templates/axiom-starter/` has agent instructions and a CI workflow for your project.
 - `tests/` checks the scorers, plays every effect, and scans for personal data.
 
@@ -104,7 +129,12 @@ until a page needs them. `axiom-design-review` is a separate reviewer agent.
   score 0. That is why there is a critique step.
 - Not a replacement for a real phone. Audits run in Chromium. Safari on iOS is not
   tested by these scripts.
-- Not a security certification. The OWASP table is a review aid.
+- Not a security certification. The OWASP table is a review aid, and the skill check is
+  a static scan plus a lock file. A careful attacker passes a scan.
+- Not proof of accessibility. The conformance report stays a draft until a person has
+  filled it in.
+- Not user research. Rehearsals are conditions, not people.
+- Lab speed is not field speed. Real visits need `vitals --field` and a Google API key.
 - Not affiliated with OWASP, Awwwards, GSAP or any other project named here.
 
 ## Contributing and licence
