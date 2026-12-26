@@ -131,3 +131,11 @@ run("text hidden by a scrolling window is not a collision", async () => {
   const r = await mobile(page(".w{overflow:hidden;height:60px}.w p{margin:0;transform:translateY(-50px)}h1{font-size:40px;margin:0}", "<h1>Saatini seç</h1><div class=w><p>İş fişi</p></div>"));
   assert.ok(!r.ids.includes("text-overlap"));
 });
+
+run("dialogs are opened and audited, local stylesheets can be read", async () => {
+  writeFileSync(join(tmp, "bar.css"), ".bar{position:fixed;bottom:0;left:0;right:0;height:60px;padding-bottom:env(safe-area-inset-bottom)}dialog input{font-size:13px}");
+  const file = page("", '<link rel="stylesheet" href="bar.css"><h1>Fiş</h1><div class="bar">Saat seç</div><dialog id="fis"><input name="ad"></dialog>');
+  const r = await node(join(A, "mobile-audit.mjs"), file);
+  assert.match(r.out, /ios-focus-zoom: with dialog#fis open/);
+  assert.doesNotMatch(r.out, /safe-area|unreadable-css/);
+});

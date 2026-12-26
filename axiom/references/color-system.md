@@ -1,7 +1,9 @@
 # Color: compile it, do not collect it
 
 `node scripts/color.mjs build --seed "<colour>" --out tokens.css` turns one colour
-into three layers for light and dark, and proves every pair it promises.
+into three layers for light and dark, and proves every pair it promises. When the
+page colour and the button colour differ, give both: `--seed` is what people press,
+`--ground` tints surfaces, lines and text.
 
 | Layer | Says | Example | Changes in a rebrand |
 |---|---|---|---|

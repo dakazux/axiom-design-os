@@ -254,7 +254,7 @@ async function rendered(chromium) {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage(DESKTOP);
-    await open(page, toUrl(target));
+    await open(page, await toUrl(target));
     const count = await page.evaluate(parked);
     await walk(page);
     const found = await page.evaluate(detect, { VAGUE, STACCATO, SERIFS, SANS });
@@ -268,7 +268,7 @@ async function rendered(chromium) {
 // Fallback without a browser: text patterns only. It can block, never pass.
 function staticScan() {
   if (/^https?:/i.test(target)) { console.error("Static mode needs a local file."); process.exit(2); }
-  toUrl(target);
+  if (!existsSync(target)) { console.error(`Not found: ${target}`); process.exit(2); }
   let source = readFileSync(target, "utf8");
   for (const [tag] of source.matchAll(/<link\b[^>]*>/gi)) {
     const href = /stylesheet/i.test(tag) && tag.match(/href=["']?([^"'\s>]+)/i)?.[1];

@@ -22,7 +22,8 @@ direction and the second with measurements plus your own eyes on screenshots.
    words insiders use, numbers, a thing that goes wrong. Copy, colour and motion
    come from here. Never invent facts about a real client; mark placeholders.
 4. **Deal.** `node $AXIOM/scripts/deal.mjs --register <cinematic|editorial|instrumental|minimal>`
-   gives three hands. Pick one and turn it into a direction
+   gives three hands. The register is the YOĞUNLUK line of the Design Read: choose it
+   first and deal once. Pick one hand and turn it into a direction
    (`references/directions.md`). An existing brand overrides any card.
    Tokens: `color.mjs build` (`references/color-system.md`); scale and leading:
    `references/typography.md`.

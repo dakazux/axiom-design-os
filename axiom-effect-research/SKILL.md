@@ -27,7 +27,8 @@ Layers, parallax, sound or haptics: `references/depth-and-senses.md`.
 
 ## One signature
 Exactly one effect per page carries `"signature": true`. Everything else is
-feedback under 200ms, or scroll-tied support so quiet that nobody would mention it. The same fade-and-rise on
+support that nobody would mention: feedback under 200ms, panels at the times in
+`references/motion-spec.md`, quiet scroll-tied movement. The same fade-and-rise on
 each section is not a signature, it is the absence of one.
 
 ## Always

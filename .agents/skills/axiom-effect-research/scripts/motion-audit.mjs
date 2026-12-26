@@ -14,7 +14,7 @@ if (!target) {
   console.error("Usage: node motion-audit.mjs <file.html|url> [--spec motion-spec.json] [--out report.json] [--cpu 4]");
   process.exit(2);
 }
-const url = toUrl(target);
+const url = await toUrl(target);
 const spec = args.spec ? JSON.parse(readFileSync(args.spec, "utf8")) : null;
 const throttle = Number(args.cpu ?? 4);
 const issues = [];
@@ -202,7 +202,7 @@ try {
         if (!actual) add("warn", "spec-by-hand", `${effect.name}: driven by script, verify it by hand and note it in the spec`);
       } else if (!actual) add("fail", "spec-not-observed", `${effect.name}: nothing moved on ${effect.trigger}`);
       else if (Math.abs((actual.durationMs ?? 0) - effect.durationMs) > effect.durationMs * 0.1) add("fail", "spec-drift", `${effect.name}: spec ${effect.durationMs}ms, browser ${actual.durationMs}ms`);
-      else if (actual.easing && effect.easing.replace(/\s/g, "") !== actual.easing.replace(/\s/g, "")) add("warn", "spec-drift", `${effect.name}: spec easing ${effect.easing}, browser ${actual.easing}`);
+      else if (actual.easing && await page.evaluate(([a, b]) => { const read = v => { const el = document.createElement("i"); el.style.animationTimingFunction = v; document.body.append(el); const out = getComputedStyle(el).animationTimingFunction; el.remove(); return out; }; return read(a) !== read(b); }, [effect.easing, actual.easing])) add("warn", "spec-drift", `${effect.name}: spec easing ${effect.easing}, browser ${actual.easing}`);
       await page.close();
     }
   }

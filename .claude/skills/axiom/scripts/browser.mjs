@@ -2,9 +2,9 @@
 // axiom-effect-research/ so each skill still works when installed alone.
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { pathToFileURL } from "node:url";
-import { join, resolve } from "node:path";
+import { existsSync, readFile } from "node:fs";
+import { createServer } from "node:http";
+import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 
 /** Find Playwright in the project, next to the skill, or installed globally. */
 export function loadPlaywright() {
@@ -30,15 +30,35 @@ export function requirePlaywright() {
   process.exit(2);
 }
 
-/** Accept a URL or a local file path. */
-export function toUrl(target) {
+const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".gif": "image/gif", ".woff2": "font/woff2", ".woff": "font/woff", ".mp4": "video/mp4" };
+
+/**
+ * Accept a URL or a local file. Files are served on 127.0.0.1 while the script
+ * runs, because on file:// browsers hide stylesheets and refuse preloaded fonts.
+ */
+export async function toUrl(target) {
   if (/^(https?|file|data):/i.test(target)) return target;
   const path = resolve(target);
   if (!existsSync(path)) {
     console.error(`Not found: ${target}`);
     process.exit(2);
   }
-  return pathToFileURL(path).href;
+  // Serve the working folder when the page is inside it, so ../shared.css works.
+  const inside = relative(process.cwd(), path);
+  const root = inside && !inside.startsWith("..") && resolve(inside) === path ? process.cwd() : dirname(path);
+  const server = createServer((request, response) => {
+    let file;
+    try { file = resolve(root, `.${decodeURIComponent(new URL(request.url, "http://x").pathname)}`); } catch { response.writeHead(400).end(); return; }
+    if (file !== root && !file.startsWith(root + sep)) { response.writeHead(403).end(); return; }
+    readFile(file, (error, data) => {
+      // Nobody ships a favicon with a draft; do not report it as an error.
+      if (error) { response.writeHead(basename(file) === "favicon.ico" ? 204 : 404).end(); return; }
+      response.writeHead(200, { "content-type": `${TYPES[extname(file).toLowerCase()] ?? "application/octet-stream"}${/html|css|javascript|json/.test(TYPES[extname(file).toLowerCase()] ?? "") ? "; charset=utf-8" : ""}` }).end(data);
+    });
+  });
+  await new Promise(done => server.listen(0, "127.0.0.1", done));
+  server.unref();
+  return `http://127.0.0.1:${server.address().port}/${relative(root, path).split(sep).map(encodeURIComponent).join("/")}`;
 }
 
 /** Tiny argv parser: `--key value`, `--flag`, repeated keys become arrays. */

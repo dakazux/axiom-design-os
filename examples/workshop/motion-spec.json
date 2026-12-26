@@ -1,0 +1,10 @@
+{"effects":[
+ {"name":"Arıza","signature":true,"selector":"#p-zincir .moves","trigger":"click","triggerSelector":".mark[data-id=zincir]",
+  "touch":"tap a ring on the bike: that part shows its fault; adding it to the ticket repairs it",
+  "durationMs":620,"easing":"linear(0 0%, 0.02 4%, 0.3 16%, 0.86 30%, 1.13 40%, 1.16 46%, 0.98 60%, 0.95 67%, 1.01 82%, 1 100%)",
+  "interrupt":"another tap retargets the transition from its current position","exit":"260ms ease-out back to whole when added or deselected",
+  "reducedMotion":"instant","stagger":"none","senses":{"see":"part fails, price beside it","feel":"8ms tick when added","hear":"none","says":"symptom, job, price"}},
+ {"name":"Saat yaprağı","selector":"#sheet","trigger":"click","triggerSelector":"[data-open=sheet]",
+  "touch":"tap opens, flick down closes, button and Back close too","durationMs":280,"easing":"cubic-bezier(0.2, 0.9, 0.25, 1)",
+  "interrupt":"a new drag takes over","exit":"200ms down","reducedMotion":"instant","stagger":"none"}
+]}

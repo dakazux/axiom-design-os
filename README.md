@@ -60,6 +60,13 @@ node .agents/skills/axiom/scripts/memory.mjs recall brand.accent
 
 Tell Score: under 15 passes, 15-30 asks for a refactor, over 30 blocks.
 
+## Example
+
+[`examples/workshop/`](examples/workshop/index.html) is a page an agent built with
+these skills from a short brief: a bicycle repair shop whose price list is the
+bicycle. Tap the part that hurts, it fails in the drawing, and the price appears.
+The shop, address, phone and prices are fictional; bookings stay in the browser.
+
 ## Effects
 
 Open these files in a browser, ideally on a phone.

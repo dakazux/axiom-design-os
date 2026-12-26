@@ -15,7 +15,7 @@ if (!args._[0]) {
   console.error("Usage: node mobile-audit.mjs <file.html|url> [--shots dir] [--json]");
   process.exit(2);
 }
-const url = toUrl(args._[0]);
+const url = await toUrl(args._[0]);
 const issues = [];
 const add = (level, id, detail) => issues.push({ level, id, detail });
 
@@ -200,6 +200,20 @@ try {
     await shoot(phone, "mobile-full", { fullPage: true });
     await hide.evaluate(node => node.remove());
   }
+  // Sheets and menus are where the task gets finished, so open each one too.
+  const panels = await phone.locator("dialog:not([open]), [popover]").count();
+  for (let i = 0; i < Math.min(panels, 4); i++) {
+    const panel = phone.locator("dialog:not([open]), [popover]").nth(i);
+    const label = await panel.evaluate(el => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}`);
+    if (!await panel.evaluate(el => { try { el.showModal ? el.showModal() : el.showPopover(); return true; } catch { return false; } })) continue;
+    await phone.waitForTimeout(500);
+    const known = new Set(issues.map(x => x.id + x.detail));
+    issues.push(...(await phone.evaluate(inspect)).filter(x => !known.has(x.id + x.detail)).map(x => ({ ...x, detail: `with ${label} open: ${x.detail}` })));
+    await shoot(phone, `mobile-panel-${i + 1}`);
+    // Close by element, since an open dialog no longer matches the selector.
+    await phone.evaluate(() => { for (const el of document.querySelectorAll("dialog[open]")) el.close(); for (const el of document.querySelectorAll("[popover]")) if (el.matches(":popover-open")) el.hidePopover(); });
+    await phone.waitForTimeout(50);
+  }
   for (const width of [320, 360, 430]) {
     await phone.setViewportSize({ width, height: 780 });
     const wide = await phone.evaluate(overflow);
@@ -219,6 +233,8 @@ try {
     await crash(desk, "desktop");
     await desk.setViewportSize({ width: 820, height: 1100 });
     await crash(desk, "820px tablet");
+    await desk.evaluate(() => scrollTo(0, 0));
+    await shoot(desk, "tablet-first-screen");
     await desk.setViewportSize(DESKTOP.viewport);
     await shoot(desk, "desktop-full", { fullPage: true });
   }

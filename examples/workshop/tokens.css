@@ -1,0 +1,66 @@
+/* 1. Primitive: the only layer a rebrand touches. */
+:root {
+  color-scheme: light;
+  --brand-1: oklch(98.8% 0.0062 42.0);
+  --brand-2: oklch(97.2% 0.0146 42.0);
+  --brand-3: oklch(94.5% 0.0292 42.0);
+  --brand-4: oklch(91.5% 0.0461 42.0);
+  --brand-5: oklch(88.0% 0.0671 42.0);
+  --brand-6: oklch(83.5% 0.0960 42.0);
+  --brand-7: oklch(77.0% 0.1422 42.0);
+  --brand-8: oklch(66.0% 0.1710 42.0);
+  --brand-9: oklch(66.0% 0.1900 42.0);
+  --brand-10: oklch(71.0% 0.1900 42.0);
+  --brand-11: oklch(50.0% 0.1518 42.0);
+  --brand-12: oklch(27.0% 0.0846 42.0);
+  --neutral-1: oklch(97.6% 0.0100 212.0);
+  --neutral-2: oklch(95.6% 0.0160 212.0);
+  --neutral-3: oklch(90% 0.0340 212.0);
+  --neutral-4: oklch(86.5% 0.0460 212.0);
+  --neutral-5: oklch(83% 0.0560 212.0);
+  --neutral-6: oklch(77% 0.0580 212.0);
+  --neutral-7: oklch(70% 0.0560 212.0);
+  --neutral-8: oklch(60% 0.0520 212.0);
+  --neutral-9: oklch(56% 0.0500 212.0);
+  --neutral-10: oklch(51% 0.0500 212.0);
+  --neutral-11: oklch(43% 0.0450 212.0);
+  --neutral-12: oklch(24% 0.0350 212.0);
+  --on-brand: oklch(20.0% 0.0500 42.0);
+  --on-brand-pressed: oklch(100.0% 0.0000 0.0);
+  --danger: oklch(52.0% 0.1900 27.0);
+  --on-danger: oklch(100.0% 0.0000 0.0);
+  --warning: oklch(80.0% 0.1500 78.0);
+  --on-warning: oklch(20.0% 0.0500 58.0);
+  --success: oklch(63.0% 0.1300 162.0);
+  --on-success: oklch(20.0% 0.0468 162.0);
+}
+/* 2. Semantic: what a colour is for. 3. Component: where it is used. */
+:root {
+  --surface: var(--neutral-1);
+  --surface-raised: var(--neutral-2);
+  --surface-sunken: var(--neutral-3);
+  --text: var(--neutral-12);
+  --text-muted: var(--neutral-11);
+  --line: var(--neutral-6);
+  --line-control: var(--neutral-8);
+  --action: var(--brand-9);
+  --action-hover: var(--brand-10);
+  --action-pressed: var(--brand-11);
+  --on-action: var(--on-brand);
+  --on-action-pressed: var(--on-brand-pressed);
+  --action-quiet: var(--brand-3);
+  --action-text: var(--brand-11);
+  --focus: var(--brand-11);
+
+  --button-background: var(--action);
+  --button-background-hover: var(--action-hover);
+  --button-background-pressed: var(--action-pressed);
+  --button-text: var(--on-action);
+  --button-text-pressed: var(--on-action-pressed);
+  --input-background: var(--surface);
+  --input-border: var(--line-control);
+  --input-border-error: var(--danger);
+  --input-focus-ring: var(--focus);
+  --link: var(--action-text);
+  --selection-background: var(--action-quiet);
+}

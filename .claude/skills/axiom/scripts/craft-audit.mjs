@@ -9,7 +9,7 @@ import { requirePlaywright, toUrl, parseArgs, open, walk, MOBILE, DESKTOP } from
 
 const args = parseArgs(process.argv.slice(2), ["json"]);
 if (!args._[0]) { console.error("Usage: node craft-audit.mjs <file.html|url> [--json]"); process.exit(2); }
-const url = toUrl(args._[0]);
+const url = await toUrl(args._[0]);
 const issues = [];
 const add = (level, area, id, detail) => { if (!issues.some(i => i.id === id)) issues.push({ level, area, id, detail: String(detail).replace(/\s+/g, " ").slice(0, 200) }); };
 const kb = n => `${Math.round(n / 1024)}KB`;
@@ -39,7 +39,7 @@ function readType(name) {
   if (loose.length) out.push(["warn", "type", "leading-loose", `${name}: ${loose.length}x, ${loose[0]}`]);
   if ([...document.querySelectorAll("h1, h2, p")].some(el => getComputedStyle(el).fontOpticalSizing === "none")) out.push(["warn", "type", "optical-size-off", "font-optical-sizing: none; the browser default picks the right drawing for each size"]);
   const faces = new Map();
-  for (const sheet of document.styleSheets) try { for (const r of sheet.cssRules) if (r.constructor.name === "CSSFontFaceRule") { const d = r.style.getPropertyValue("font-display"); faces.set(r.style.getPropertyValue("font-family"), d); } } catch {}
+  for (const sheet of document.styleSheets) try { for (const r of sheet.cssRules) if (r.constructor.name === "CSSFontFaceRule" && /url\(/.test(r.style.getPropertyValue("src"))) { const d = r.style.getPropertyValue("font-display"); faces.set(r.style.getPropertyValue("font-family"), d); } } catch {}
   const blocking = [...faces].filter(([, d]) => !d || d === "auto" || d === "block");
   if (blocking.length) out.push(["warn", "type", "font-display", `${blocking[0][0]} hides text while loading; use swap, or optional with preload`]);
   return out;

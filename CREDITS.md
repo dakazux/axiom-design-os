@@ -16,3 +16,6 @@ terms. Review the applicable OWASP license before redistribution. OWASP does
 not endorse AXIOM.
 
 Browser support figures come from MDN browser-compat-data (CC0).
+
+`examples/workshop/` uses Proza Libre by Jasper de Waard under the SIL Open Font
+License 1.1; the licence sits next to the font files.

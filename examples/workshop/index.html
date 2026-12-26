@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedal Tamirhanesi, İzmir: tamir fiyatları ve bırakma saati</title>
+<meta name="description" content="Bisikletin neresi bozuksa oraya dokun, fiyatını gör, bırakacağın saati seç. Çoğu iş aynı gün biter.">
+<meta name="theme-color" content="#c3e4eb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23c3e4eb'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23122329' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ea6528'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/proza-libre-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#fiyatlar">Fiyat listesine geç</a>
+
+<header class="top">
+  <a class="name" href="#bisiklet">Pedal Tamirhanesi</a>
+  <button type="button" class="where" popovertarget="bolumler" aria-label="Bölümler"><span id="where">Arıza</span><svg aria-hidden="true" viewBox="0 0 12 8" width="12" height="8"><path d="M1 1.5 6 6.5 11 1.5"/></svg></button>
+</header>
+<nav id="bolumler" popover aria-label="Bölümler">
+  <a href="#bisiklet">Arıza</a>
+  <a href="#fiyatlar">Bütün fiyatlar</a>
+  <a href="#dukkan">Dükkân</a>
+</nav>
+
+<main>
+<section class="stage" id="bisiklet" aria-labelledby="soru">
+  <div class="ask">
+    <h1 id="soru">Neresi bozuk?</h1>
+    <p>Dokun, fiyatı çıksın. Çoğu&nbsp;iş aynı gün biter.</p>
+  </div>
+
+  <div class="bike">
+    <svg viewBox="-330 -448 330 566" aria-hidden="true" focusable="false">
+      <g transform="rotate(-90)">
+        <!-- Drawn riding to the right, then hung by the front wheel: +x is up on screen. -->
+        <!-- FRONT WHEEL -->
+        <circle class="ghost" id="g-jant" cx="318" cy="-102" r="101"/>
+        <g transform="translate(318 -102)"><g id="p-jant"><g class="moves wheel-front">
+          <g id="p-on-lastik"><g class="moves tyre"><circle r="101"/></g></g>
+          <circle r="89"/><path class="spokes" d="M2.9 -6.4L88.0 0.0M0.7 7.0L83.7 27.2M6.1 -3.5L71.2 51.7M-3.5 6.1L51.7 71.2M7.0 0.7L27.2 83.7M-6.4 2.9L0.0 88.0M5.2 4.7L-27.2 83.7M-6.8 -1.4L-51.7 71.2M1.4 6.8L-71.2 51.7M-4.7 -5.2L-83.7 27.2M-2.9 6.4L-88.0 0.0M-0.7 -7.0L-83.7 -27.2M-6.1 3.5L-71.2 -51.7M3.5 -6.1L-51.7 -71.2M-7.0 -0.7L-27.2 -83.7M6.4 -2.9L-0.0 -88.0M-5.2 -4.7L27.2 -83.7M6.8 1.4L51.7 -71.2M-1.4 -6.8L71.2 -51.7M4.7 5.2L83.7 -27.2"/><circle class="solid" r="7"/>
+        </g></g>
+          <g class="puff" data-for="on-lastik"><circle cx="92" cy="-62" r="4"/><circle cx="106" cy="-70" r="6"/><circle cx="118" cy="-58" r="3"/></g>
+        </g>
+        <!-- REAR WHEEL -->
+        <g transform="translate(0 -102)">
+          <g id="p-arka-lastik"><g class="moves tyre"><circle r="101"/></g></g>
+          <circle r="89"/><path class="spokes" d="M2.9 -6.4L88.0 0.0M0.7 7.0L83.7 27.2M6.1 -3.5L71.2 51.7M-3.5 6.1L51.7 71.2M7.0 0.7L27.2 83.7M-6.4 2.9L0.0 88.0M5.2 4.7L-27.2 83.7M-6.8 -1.4L-51.7 71.2M1.4 6.8L-71.2 51.7M-4.7 -5.2L-83.7 27.2M-2.9 6.4L-88.0 0.0M-0.7 -7.0L-83.7 -27.2M-6.1 3.5L-71.2 -51.7M3.5 -6.1L-51.7 -71.2M-7.0 -0.7L-27.2 -83.7M6.4 -2.9L-0.0 -88.0M-5.2 -4.7L27.2 -83.7M6.8 1.4L51.7 -71.2M-1.4 -6.8L71.2 -51.7M4.7 5.2L83.7 -27.2"/>
+          <g class="puff" data-for="arka-lastik"><circle cx="-46" cy="-104" r="4"/><circle cx="-31" cy="-114" r="6"/><circle cx="-12" cy="-113" r="3"/></g>
+        </g>
+        <path d="M-108.500 -83 A110 110 0 0 1 100 -148"/>
+        <path d="M226 -163 A110 110 0 0 1 296 -210"/><path d="M296 -210 A110 110 0 0 1 352 -207"/>
+
+        <!-- far crank -->
+        <g transform="translate(132 -84)"><g class="p-pedal-far"><g class="moves crank"><path class="tube t7" d="M0 0 L-40 -32"/><path class="fill t7" d="M0 0 L-40 -32"/><rect class="solid" x="-54" y="-38" width="27" height="9" rx="2"/></g></g></g>
+
+        <!-- SADDLE sits before the frame, so the post slides into the tube -->
+        <g transform="translate(66 -270)"><g id="p-sele"><g class="moves saddle">
+          <path class="tube t7" d="M2 6 L22 62"/><path class="fill t7" d="M2 6 L22 62"/>
+          <path d="M36 -8 C26 8 12 8 2 6 C-10 4 -22 8 -30 -10"/>
+          <path class="solid" d="M52 -14 C54 -8 48 -6 42 -6 C24 -6 10 -4 -4 -5 C-16 -6 -24 -2 -36 -2 C-52 -2 -52 -26 -40 -28 C-28 -30 -16 -25 -2 -21 C14 -17 34 -20 52 -14Z"/>
+        </g></g></g>
+
+        <!-- BARS -->
+        <g transform="translate(243 -262)"><g id="p-gidon"><g class="moves bars">
+          <path d="M18 -45 C32 -22 24 14 44 40"/>
+          <path class="tube t7" d="M6 22 L-5 -14 L14 -24"/><path class="fill t7" d="M6 22 L-5 -14 L14 -24"/>
+          <path class="tube t7" d="M14 -24 C34 -38 26 -52 4 -50 L-46 -40"/><path class="fill t7" d="M14 -24 C34 -38 26 -52 4 -50 L-46 -40"/>
+          <path class="tube t11" d="M-18 -45.500 L-50 -39"/><path class="solid-t" d="M-18 -45.500 L-50 -39"/>
+          <path d="M14 -46 C8 -34 -10 -30 -26 -28"/>
+          <circle class="solid" cx="14" cy="-24" r="6"/>
+        </g></g></g>
+
+        <!-- FRAME -->
+        <g class="tube t11"><path d="M0 -102 L132 -84"/><path d="M0 -102 L84 -219"/><path d="M80 -231 L132 -84"/><path d="M82 -226 L246 -250"/><path d="M132 -84 L257 -214"/><path d="M242 -257 L260 -207"/></g>
+        <path class="tube t9" d="M258 -212 L292 -136 Q302 -108 318 -102"/>
+        <g class="fill t11"><path d="M0 -102 L132 -84"/><path d="M0 -102 L84 -219"/><path d="M80 -231 L132 -84"/><path d="M82 -226 L246 -250"/><path d="M132 -84 L257 -214"/><path d="M242 -257 L260 -207"/></g>
+        <path class="fill t9" d="M258 -212 L292 -136 Q302 -108 318 -102"/>
+        <circle class="solid" cx="318" cy="-102" r="5"/>
+
+        <!-- BRAKE -->
+        <g transform="translate(283 -207)"><g id="p-fren"><g class="moves brake">
+          <path class="solid" d="M-6 -4 C4 -14 20 -10 24 2 L27 17 L18 19 L12 6 L-2 6Z"/>
+          <rect class="solid" x="12" y="15" width="24" height="8" rx="2" transform="rotate(12 24 19)"/>
+        </g></g></g>
+
+        <!-- DRIVE -->
+        <g transform="translate(132 -84)"><g id="p-zincir"><g class="moves chain">
+          <path d="M0 -31 L-132 -35 A17 17 0 0 0 -146 -8 L-124 8 L-128 30 L0 31 A31 31 0 0 0 0 -31"/>
+        </g></g></g>
+        <circle class="solid" cx="0" cy="-102" r="15"/><circle class="solid" cx="0" cy="-102" r="5"/>
+        <g transform="translate(2 -84)"><g id="p-vites"><g class="moves mech">
+          <path class="solid" d="M-3 -8 L9 -5 L14 22 L9 34 L-3 36 L-4 22Z"/><circle class="solid" cx="6" cy="6" r="6"/><circle class="solid" cx="3" cy="28" r="6"/>
+        </g></g></g>
+        <g transform="translate(132 -84)"><g id="p-pedal"><g class="moves crank">
+          <circle class="solid" r="27"/><circle r="19"/>
+          <path class="tube t9" d="M0 0 L41 33"/><path class="fill t9" d="M0 0 L41 33"/><rect class="solid" x="28" y="29" width="30" height="10" rx="2"/><circle class="solid" r="6"/>
+        </g></g></g>
+
+        <!-- HOOK -->
+        <path class="tube t9" d="M460 -102 L400 -102 A9 9 0 0 0 400 -84 L408 -84"/><path class="fill t9 hook" d="M460 -102 L400 -102 A9 9 0 0 0 400 -84 L408 -84"/>
+      </g>
+    </svg>
+    <div class="marks" role="group" aria-label="Bisikletin parçaları"></div>
+  </div>
+
+  <div class="answer" aria-live="polite">
+    <h2 id="a-belirti">Arka lastik indi</h2>
+    <p class="price" id="a-fiyat">360 ₺</p>
+    <p id="a-is">Yeni iç lastik, takması dâhil. 30 dakika.</p>
+  </div>
+  <div class="bar" id="bar">
+    <p class="sum" id="bar-sum" hidden></p>
+    <button type="button" class="btn" id="add" aria-pressed="false">Fişe ekle</button>
+    <button type="button" class="btn quiet" id="go" data-open="sheet">Saat seç</button>
+  </div>
+</section>
+
+<div class="right">
+<section class="list" id="fiyatlar" aria-labelledby="liste">
+  <h2 id="liste">Bütün fiyatlar</h2>
+  <p class="note">Parça ve işçilik içinde. Başka bir şey çıkarsa dokunmadan önce ararız.</p>
+  <form id="jobs"><ul>
+    <li><label class="row"><input type="checkbox" name="is" value="arka-lastik" data-fiyat="360" data-dk="30"><span class="ring" aria-hidden="true"></span><span class="what"><b>Arka lastik indi</b><small>Yeni iç lastik; zincir de sökülür</small></span><span class="cost">360 ₺</span></label></li>
+    <li><label class="row"><input type="checkbox" name="is" value="on-lastik" data-fiyat="300" data-dk="20"><span class="ring" aria-hidden="true"></span><span class="what"><b>Ön lastik indi</b><small>Yeni iç lastik, takması dâhil</small></span><span class="cost">300 ₺</span></label></li>
+    <li><label class="row"><input type="checkbox" name="is" value="zincir" data-fiyat="620" data-dk="30"><span class="ring" aria-hidden="true"></span><span class="what"><b>Zincir atıyor</b><small>Yeni zincir, boyu ayarlanmış</small></span><span class="cost">620 ₺</span></label></li>
+    <li><label class="row"><input type="checkbox" name="is" value="vites" data-fiyat="300" data-dk="30"><span class="ring" aria-hidden="true"></span><span class="what"><b>Vites atlıyor</b><small>Vites kulağı ve tel ayarı</small></span><span class="cost">300 ₺</span></label></li>
+    <li><label class="row"><input type="checkbox" name="is" value="fren" data-fiyat="350" data-dk="30"><span class="ring" aria-hidden="true"></span><span class="what"><b>Fren tutmuyor</b><small>Yeni pabuç ve tel ayarı</small></span><span class="cost">350 ₺</span></label></li>
+    <li><label class="row"><input type="checkbox" name="is" value="jant" data-fiyat="400" data-dk="45"><span class="ring" aria-hidden="true"></span><span class="what"><b>Jant sekiz çiziyor</b><small>Akort: teller tek tek gerilir</small></span><span class="cost">400 ₺</span></label></li>
+    <li><label class="row"><input type="checkbox" name="is" value="pedal" data-fiyat="550" data-dk="60"><span class="ring" aria-hidden="true"></span><span class="what"><b>Pedal tıkırdıyor</b><small>Orta göbek bakımı ve yağı</small></span><span class="cost">550 ₺</span></label></li>
+    <li><label class="row"><input type="checkbox" name="is" value="gidon" data-fiyat="280" data-dk="30"><span class="ring" aria-hidden="true"></span><span class="what"><b>Gidon oynuyor</b><small>Furş boğazı sıkılır, yağlanır</small></span><span class="cost">280 ₺</span></label></li>
+    <li><label class="row"><input type="checkbox" name="is" value="sele" data-fiyat="180" data-dk="10"><span class="ring" aria-hidden="true"></span><span class="what"><b>Sele kayıyor</b><small>Yeni sele kelepçesi</small></span><span class="cost">180 ₺</span></label></li>
+    <li><label class="row"><input type="checkbox" name="is" value="bakim" data-fiyat="1450" data-dk="150"><span class="ring" aria-hidden="true"></span><span class="what"><b>Uzun süredir bakılmadı</b><small>Genel bakım: ayar, yağ, temizlik</small></span><span class="cost">1.450 ₺</span></label></li>
+    <li><label class="row"><input type="checkbox" name="is" value="bak" data-fiyat="0" data-dk="15"><span class="ring" aria-hidden="true"></span><span class="what"><b>Bilmiyorum, siz bakın</b><small>Bakması ücretsiz, fiyatı önce söyleriz</small></span><span class="cost">ücretsiz</span></label></li>
+  </ul></form>
+  <p class="note">Saat 16:00’ya kadar bırakılan yarım saatlik iş aynı gün biter.</p>
+</section>
+
+<section class="shop" id="dukkan" aria-labelledby="su">
+  <svg class="basin" viewBox="0 0 360 250" aria-hidden="true" focusable="false">
+    <g class="tube-in">
+      <path class="tube t15" d="M96 118 C84 44 276 44 264 118 C256 172 104 172 96 118Z"/><path class="fill t15 rubber" d="M96 118 C84 44 276 44 264 118 C256 172 104 172 96 118Z"/>
+      <path class="solid" d="M172 56 v-20 h8 v20"/>
+    </g>
+    <path class="water" d="M27 128 H333 L306 232 H54Z"/>
+    <path d="M14 116 H346 M24 116 L54 232 H306 L336 116"/>
+    <path d="M36 134 q10 -6 20 0 t20 0 M272 134 q10 -6 20 0 t20 0"/>
+    <path class="under" d="M97 128 C112 170 248 170 263 128"/>
+    <g class="bubbles"><circle cx="222" cy="150" r="3"/><circle cx="229" cy="138" r="5"/><circle cx="221" cy="123" r="6.500"/><circle cx="232" cy="104" r="4"/><circle cx="224" cy="88" r="7"/></g>
+  </svg>
+  <h2 id="su">Deliği su bulur</h2>
+  <p>Şişirdiğimiz iç lastik leğene girer, kabarcık nereden çıkarsa delik oradadır. Leğen kapının önünde durur; bizi ondan tanırsın.</p>
+  <div class="visit">
+    <p class="hours"><strong>09:00–18:30</strong> <span id="open-now">Pazartesiden cumartesiye</span></p>
+    <address>Örnek Mahallesi, Zincir Sokağı No: 0, İzmir<br><a href="tel:+902320000000">0232 000 00 00</a></address>
+    <p>Bisiklet dönmüyorsa sürme, elinde getir. Getiremiyorsan ara, yolunu konuşuruz.</p>
+    <button type="button" class="btn" id="go-late" data-open="sheet">Saat seç</button>
+  </div>
+  <p class="small">Örnek sayfa: dükkân, adres, telefon ve fiyatlar kurgudur.</p>
+</section>
+</div>
+</main>
+
+<dialog id="sheet" aria-labelledby="s-title">
+  <div class="grip"><button type="button" class="x" id="close" aria-label="Kapat"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M2 2 14 14M14 2 2 14"/></svg></button></div>
+  <div class="body" id="s-form">
+    <h2 id="s-title">Ne zaman bırakırsın?</h2>
+    <p class="note" id="s-items"></p>
+    <form id="book" novalidate>
+      <fieldset class="days"><legend class="vh">Gün</legend><div class="strip" id="days"></div></fieldset>
+      <fieldset class="slots" id="slot-set"><legend class="vh">Bırakma saati</legend><div class="grid" id="slots"></div><p class="err" id="e-slot" hidden>Önce bir bırakma saati seç.</p></fieldset>
+      <div class="fields">
+        <div><label for="ad">Adın</label><input id="ad" name="ad" type="text" autocomplete="name" spellcheck="false" enterkeyhint="next" required aria-describedby="e-ad"><p class="err" id="e-ad" hidden>Etikete yazacağımız bir ad gerekli.</p></div>
+        <div><label for="tel">Cep telefonun</label><input id="tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" enterkeyhint="done" required aria-describedby="e-tel"><p class="err" id="e-tel" hidden>Numara 05 ile başlayan 11 hane olmalı.</p></div>
+      </div>
+      <p class="plan" id="plan" aria-live="polite"></p>
+      <button type="submit" class="btn" id="send">Yer ayır</button>
+      <p class="small">Numaran yalnızca iş bitince ya da fiyat değişecekse aramak için. Ödeme dükkânda.</p>
+    </form>
+  </div>
+  <div class="body" id="s-done" hidden tabindex="-1" aria-labelledby="r-when">
+    <div class="tag">
+      <svg class="string" viewBox="0 0 120 70" aria-hidden="true"><path d="M60 0 C30 24 34 40 56 54 M60 0 C92 26 84 42 64 54"/><circle cx="60" cy="58" r="9"/></svg>
+      <h2 id="r-when"></h2>
+      <p id="r-ready"></p>
+      <ul id="r-items"></ul>
+      <p class="r-total"><span id="r-pay">Dükkânda ödersin</span><strong id="r-total"></strong></p>
+      <p class="r-who" id="r-who"></p>
+    </div>
+    <a class="btn" id="cal" download="bisiklet.ics" href="#">Takvime ekle</a>
+    <div class="pair"><button type="button" class="btn quiet" id="change">Saati değiştir</button><button type="button" class="btn quiet" id="cancel">İptal et</button></div>
+    <p class="small">Örnek sayfa: bu kayıt yalnızca bu telefonda duruyor, bir dükkâna gitmedi.</p>
+  </div>
+  <div class="body" id="s-off" hidden tabindex="-1">
+    <h2>Yerin boşaldı</h2>
+    <p id="off-text"></p>
+    <button type="button" class="btn" id="undo">Geri al</button>
+    <button type="button" class="btn quiet" id="off-close">Kapat</button>
+  </div>
+</dialog>
+
+<noscript><p class="noscript">Saat ayırmak için ara: <a href="tel:+902320000000">0232 000 00 00</a></p></noscript>
+<script src="app.js" defer></script>
+</body>
+</html>

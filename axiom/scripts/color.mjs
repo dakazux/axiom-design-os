@@ -2,7 +2,8 @@
 // AXIOM Color. Compiles one seed into primitive, semantic and component tokens
 // in OKLCH, proves the contrast contract, and lints any token file.
 //
-//   node color.mjs build --seed "#1f6f5c" [--out tokens.css]
+//   node color.mjs build --seed "#1f6f5c" [--ground "#c7e4e9"] [--out tokens.css]
+//     --seed is what people press; --ground tints surfaces, lines and text
 //   node color.mjs lint tokens.css
 //
 // WCAG 2.2 ratios decide. APCA is printed as advice when the project has the
@@ -101,9 +102,9 @@ const COMPONENT = {
   "input-background": "surface", "input-border": "line-control", "input-border-error": "danger", "input-focus-ring": "focus", "link": "action-text", "selection-background": "action-quiet"
 };
 
-export function compile(seed) {
+export function compile(seed, ground = seed) {
   const theme = dark => {
-    const brand = ladder(seed, dark), neutral = ladder({ ...seed, c: Math.min(seed.c, 0.02) }, dark);
+    const brand = ladder(seed, dark), neutral = ladder({ ...ground, c: Math.min(ground.c, ground === seed ? 0.02 : 0.09) }, dark);
     const out = {};
     brand.forEach((c, i) => { out[`brand-${i + 1}`] = c; });
     neutral.forEach((c, i) => { out[`neutral-${i + 1}`] = c; });
@@ -174,7 +175,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (command === "build" && args.seed) {
     const seed = parse(args.seed);
     if (!seed) { console.error(`Cannot read colour: ${args.seed}`); process.exit(2); }
-    const themes = compile(seed), sheet = render(themes), apca = await advisory();
+    const ground = args.ground ? parse(args.ground) : undefined;
+    if (ground === null) { console.error(`Cannot read colour: ${args.ground}`); process.exit(2); }
+    const themes = compile(seed, ground), sheet = render(themes), apca = await advisory();
     if (args.out) writeFileSync(args.out, sheet); else console.log(sheet);
     const log = args.out ? console.log : console.error;
     const resolve_ = (theme, name) => themes[theme][SEMANTIC[name] ?? name];
@@ -193,5 +196,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(`Color Lint: ${failed ? "FAIL" : "PASS"}  (${failed} failures, ${issues.length - failed} warnings)`);
     for (const i of issues) console.log(`  ${i.level.toUpperCase()}  ${i.id}: ${i.detail}`);
     process.exitCode = failed ? 1 : 0;
-  } else { console.error('Usage: node color.mjs build --seed "<colour>" [--out tokens.css] | node color.mjs lint <tokens.css>'); process.exit(2); }
+  } else { console.error('Usage: node color.mjs build --seed "<colour>" [--ground "<colour>"] [--out tokens.css] | node color.mjs lint <tokens.css>'); process.exit(2); }
 }

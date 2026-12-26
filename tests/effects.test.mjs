@@ -14,7 +14,7 @@ async function phone(name, options = {}) {
   const page = await browser.newPage({ ...MOBILE, ...options });
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
-  await page.goto(toUrl(`${DIR}/${name}.html`));
+  await page.goto(await toUrl(`${DIR}/${name}.html`));
   const cdp = await page.context().newCDPSession(page);
   const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
   return {
