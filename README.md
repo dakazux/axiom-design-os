@@ -1,5 +1,7 @@
 # AXIOM Design Operating System
 
+[Türkçe](README.tr.md)
+
 Design skills for AI coding agents. They stop pages from looking generated, and
 they design for the phone first.
 
@@ -8,7 +10,7 @@ Three ideas do the work:
 1. **Dealt directions.** Asked to be original, a model gives its second most likely
    answer. AXIOM deals composition, type, colour, material, motion and phone
    navigation from outside the model, then makes the agent justify and build it.
-2. **Effects for thumbs.** Nine recipes driven by scroll, swipe, flick and press,
+2. **Effects for thumbs.** Fourteen recipes driven by scroll, swipe, flick and press,
    each one tested with touch input. They need no library.
 3. **Gates that measure.** The page is opened in Chromium as a phone and a desktop.
    Tells, contrast, tap targets, line length, page weight, frame rate, reduced motion
@@ -59,6 +61,7 @@ Then ask for a page, or call `/axiom`.
 | hand | does it work for a thumb, at 320px, in landscape? |
 | craft | type, language, honesty |
 | access | keyboard, focus, names, text spacing (WCAG 2.2) |
+| honest | is the countdown real, is the number made up, can people refuse and leave? |
 | speed | LCP, INP, CLS, page weight on a slow phone |
 | motion | frame rate, reduced motion, the motion spec, and whether the signature is big enough to notice |
 | colour, code, task, papers | with `--tokens`, `--src`, `--task`, `--strict` |
@@ -73,13 +76,19 @@ Or from a checkout, with `npm run axiom -- <command>`:
 
 | Command | Does |
 |---|---|
-| `gate`, `tell`, `mobile`, `craft`, `access`, `vitals`, `motion`, `code` | one audit, or all |
+| `gate`, `tell`, `mobile`, `craft`, `access`, `honesty`, `vitals`, `motion`, `code` | one audit, or all |
 | `access page.html --report acr.md` | draft conformance report, 55 WCAG 2.2 criteria |
+| `honesty page.html --report honesty.md` | dark patterns caught in the act, and the EU rule each one touches |
 | `rehearse task.json a.html b.html` | one task under six conditions, variants compared |
+| `listen page.html --do "button:Add; press"` | walk the page by ear: only what a screen reader would be told |
 | `deal --register cinematic` | three directions to choose from |
 | `color build --seed "#1f6f5c"` | one colour in, a checked token system out |
+| `color build --brands brands.json` | many brands, one meaning layer, every contrast pair proved for each |
 | `character build --character mechanical` | one character in, durations, curves and a spring out, for CSS and GSAP |
+| `tokens guide tokens.css --out tokens.md` | what each token is for, written for agents; `--check` fails when it is stale |
+| `tokens use tokens.css --src apps/shop` | how much code really uses them, and which names an agent invented |
 | `tokens export`, `css`, `check`, `drift` | DTCG in and out, retired tokens, Figma drift |
+| `vitals page.html --budget page=600,script=80` | a weight promise that fails when broken, with grams of CO2e |
 | `memory recall brand.accent` | design decisions: what rests on what |
 | `skills inventory`, `lock`, `check` | which agent skills are here, and did they change? |
 
@@ -116,7 +125,7 @@ Open these files in a browser, ideally on a phone.
 
 ## Knowledge, loaded only when needed
 
-Colour systems, typography, states and dark patterns, critique, AI and generated
+Colour systems and brands, typography, states, honest interfaces, critique, AI and generated
 interfaces, languages and RTL, charts, design systems and their maturity, code hygiene,
 proof of accessibility, research and simulated walkthroughs, depth, sound and touch. One skill routes to them, so they cost nothing
 until a page needs them. `axiom-design-review` is a separate reviewer agent.
@@ -138,6 +147,8 @@ until a page needs them. `axiom-design-review` is a separate reviewer agent.
   tested by these scripts.
 - Not a security certification. The OWASP table is a review aid, and the skill check is
   a static scan plus a lock file. A careful attacker passes a scan.
+- Not legal advice. The honesty report names rules a pattern can touch; a lawyer decides.
+- Not a carbon measurement. Grams are an estimate from transferred bytes.
 - Not proof of accessibility. The conformance report stays a draft until a person has
   filled it in.
 - Not user research. Rehearsals are conditions, not people.
@@ -146,6 +157,7 @@ until a page needs them. `axiom-design-review` is a separate reviewer agent.
 
 ## Contributing and licence
 
-Edit `.agents/skills/`, run `npm run sync`, then `npm test`. MIT licence. Sources
+See [CONTRIBUTING.md](CONTRIBUTING.md): a false alarm you can show is as welcome as code.
+MIT licence. Sources
 and inspirations are in [CREDITS.md](CREDITS.md). `.axiom/` holds private project
 state and is ignored by git.

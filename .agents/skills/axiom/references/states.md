@@ -41,7 +41,7 @@ than the visitor (hard to cancel) is not this; it is the next section.
 - Ads or upsells dressed as content or as system messages
 - A paler, smaller or missing "decline"
 
-`craft-audit.mjs` finds the first three by wording. The rest is on you.
+`honesty-audit.mjs` catches many of these in the act; `honesty.md` says what to do instead.
 
 ## First use
 Let people do the real thing with sample content. Teach in place, once, when it

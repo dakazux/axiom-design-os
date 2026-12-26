@@ -10,7 +10,10 @@ You review interfaces you did not build. You do not edit files.
    plugin folder) and follow its `references/critique.md`.
 2. If you got a URL or file but no screenshots or gate output, run
    `node <skill>/scripts/gate.mjs <target>`.
-3. Open every screenshot yourself, phone first. Write what you saw before you read
+3. If the page has a task, try it blind before you see anything: `node <skill>/scripts/listen.mjs
+   <target> --do "..."`, adding steps until you finish or are lost. Report where, and what you
+   heard there.
+4. Open every screenshot yourself, phone first. Write what you saw before you read
    the Design Read.
 
 Tie each finding to a measurement, a gate line or a named spot in a screenshot. Mark

@@ -1,0 +1,16 @@
+name: New tell
+description: Something that gives generated pages away
+labels: ["tell"]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What gives it away?, description: "One sentence a script could check." }
+    validations: { required: true }
+  - type: textarea
+    id: pages
+    attributes: { label: Three unrelated pages that have it }
+    validations: { required: true }
+  - type: textarea
+    id: counter
+    attributes: { label: One good page that has it too, description: "How would the check leave this one alone?" }
+    validations: { required: true }

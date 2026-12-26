@@ -23,6 +23,17 @@ is true or a heading makes sense. A person records the rest:
 unless you did that check, and say what you used. A buyer who asks for a VPAT wants the
 official template from ITI; this table is the material for it.
 
+## Walk it blind
+```bash
+node scripts/listen.mjs <page>
+node scripts/listen.mjs <page> --do "button:Add; press; button:Pay; press; read 5"
+```
+It answers only with what the accessibility tree says. Give the task and this command to
+someone who has not seen the page, a fresh agent for example, and forbid screenshots. Where
+they get lost is a finding; `SILENCE, but the page changed` is WCAG 4.1.3. It is Chromium's
+tree, not a screen reader, and an agent is not a blind person: this comes before the test
+with people who use one, it does not replace it. **The machine finds, a person signs.**
+
 ## New in WCAG 2.2, and easy to miss
 | | Means | Who checks |
 |---|---|---|

@@ -3,7 +3,7 @@
 //
 //   node gate.mjs <file.html|url> [--spec motion-spec.json] [--tokens tokens.css]
 //     [--src folder] [--task task.json] [--shots dir] [--waive id:reason]
-//     [--report profile.json] [--strict]
+//     [--budget page=600,script=80] [--report profile.json] [--strict]
 //
 // --strict also asks for the papers: Design Read, security table, memory record.
 // Exit: 0 every gate passed | 1 something blocks | 2 could not run
@@ -11,6 +11,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "./browser.mjs";
+import { CHECKS } from "./honesty-audit.mjs";
 
 const args = parseArgs(process.argv.slice(2), ["strict"]);
 const target = args._[0];
@@ -40,11 +41,13 @@ function papers() {
   return { code: lines.length ? 1 : 0, output: `Papers: ${lines.length ? "FAIL" : "PASS"}  (${lines.length} failures, 0 warnings)${lines.length ? `\n${lines.join("\n")}` : ""}` };
 }
 
+const waivers = [].concat(args.waive ?? []);
 const jobs = [
-  ["tell", run(here("tell-score.mjs"), target, ...[].concat(args.waive ?? []).flatMap(w => ["--waive", w]))],
+  ["tell", run(here("tell-score.mjs"), target, ...waivers.filter(w => !(w.split(":")[0] in CHECKS)).flatMap(w => ["--waive", w]))],
   ["hand", run(here("mobile-audit.mjs"), target, "--shots", args.shots ?? ".axiom/shots")],
   ["craft", run(here("craft-audit.mjs"), target)],
-  ["access", run(here("access-audit.mjs"), target)]
+  ["access", run(here("access-audit.mjs"), target)],
+  ["honest", run(here("honesty-audit.mjs"), target, ...waivers.filter(w => w.split(":")[0] in CHECKS).flatMap(w => ["--waive", w]))]
 ];
 if (args.tokens) jobs.push(["colour", run(here("color.mjs"), "lint", args.tokens)]);
 if (args.src) jobs.push(["code", run(here("code-audit.mjs"), args.src)]);
@@ -53,7 +56,7 @@ const profile = [];
 for (const [name, job] of jobs) profile.push({ name, ...await job });
 // Timing is only honest when nothing else is running, so these go last, one by one.
 if (args.task) profile.push({ name: "task", ...await run(here("rehearse.mjs"), args.task, target) });
-profile.push({ name: "speed", ...await run(here("vitals-audit.mjs"), target) });
+profile.push({ name: "speed", ...await run(here("vitals-audit.mjs"), target, ...args.budget ? ["--budget", args.budget] : []) });
 profile.push({ name: "motion", ...existsSync(motion)
   ? await run(motion, target, ...args.spec ? ["--spec", args.spec] : [])
   : { code: 2, output: "Motion Audit: axiom-effect-research is not installed next to axiom" } });

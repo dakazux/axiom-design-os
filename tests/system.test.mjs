@@ -35,13 +35,13 @@ test("the four colour faults are found", () => {
   assert.ok(ids([90, 80, 85, 60, 50].map((l, i) => `--b-${i + 1}: oklch(${l}% 0.1 200);`).join("\n")).includes("ladder-reverses"));
 });
 
-test("craft audit reads type, language and honesty from the page", async () => {
+test("craft audit reads type and language from the page", async () => {
   const file = join(tmp, "craft.html");
   const long = "Bu satır okurun gözünü yoracak kadar uzun tutuldu ve hiç bölünmeden ekranın bir ucundan öbür ucuna gider. ".repeat(6);
   writeFileSync(file, `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><style>p{line-height:1.1;font-size:16px}.nav{display:flex;width:340px;white-space:nowrap}</style><h1>Sigorta</h1><p>${long}</p><div class=nav>Randevu Hizmetler Fiyatlar İletişim Adres Saatler</div><label><input type=checkbox checked> Kampanya e-postaları gönderin</label><button>No thanks, I hate saving money</button>`);
   const r = await node("craft-audit.mjs", file, "--json"), ids = JSON.parse(r.out).issues.map(i => i.id);
   assert.equal(r.code, 1);
-  for (const id of ["line-too-long", "leading-tight", "lang-missing", "preselected-consent", "confirmshaming", "long-text-overflow"]) assert.ok(ids.includes(id), `${id} not in ${ids}`);
+  for (const id of ["line-too-long", "leading-tight", "lang-missing", "long-text-overflow"]) assert.ok(ids.includes(id), `${id} not in ${ids}`);
 });
 
 test("memory follows decisions in both directions", async () => {
