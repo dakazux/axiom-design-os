@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Morph</title>
+<!-- MORPH. The thing you tapped becomes the next screen (View Transitions).
+     Uses real history entries, so the Android back gesture and iOS edge swipe undo it.
+     Take the mechanics, not the look: the styling here is deliberately plain. -->
+<style>
+  body { margin: 0; font: 18px/1.5 ui-serif, serif; background: #eceff1; color: #12181c; }
+  main { padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); max-width: 640px; margin: auto; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li a { display: grid; grid-template-columns: 72px 1fr; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid #b9c2c8; color: inherit; text-decoration: none; }
+  a:focus-visible, h1:focus-visible { outline: 3px solid #12181c; outline-offset: 3px; }
+  .swatch { display: block; aspect-ratio: 1; background: var(--c); }
+  .detail .swatch { aspect-ratio: 5 / 4; }
+  .detail > a { display: inline-block; padding: 12px 0; color: inherit; }
+  [hidden] { display: none !important; }
+  ::view-transition-group(swatch) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  ::view-transition-old(swatch), ::view-transition-new(swatch) { height: 100%; object-fit: cover; } /* no ghost edge between two ratios */
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
+</style>
+<main>
+  <ul id="list">
+    <li><a href="#cobalt"><span class="swatch" style="--c:#274b8f"></span>Cobalt</a></li>
+    <li><a href="#madder"><span class="swatch" style="--c:#a23a3f"></span>Madder</a></li>
+    <li><a href="#verdigris"><span class="swatch" style="--c:#3f8a7d"></span>Verdigris</a></li>
+  </ul>
+  <article class="detail" id="detail" hidden><a href="#" id="back">Back to pigments</a><span class="swatch"></span><h1 tabindex="-1"></h1></article>
+</main>
+<script>
+  const list = document.querySelector("#list"), detail = document.querySelector("#detail");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let current = null;
+  const link = id => id ? list.querySelector(`a[href="#${CSS.escape(id)}"]`) : null;
+  const render = async () => {
+    const next = link(location.hash.slice(1)), previous = current;
+    const small = (next ?? previous)?.querySelector(".swatch"), big = detail.querySelector(".swatch");
+    const swap = () => {
+      list.hidden = !!next; detail.hidden = !next;
+      if (next) { big.style.setProperty("--c", small.style.getPropertyValue("--c")); detail.querySelector("h1").textContent = next.textContent.trim(); }
+    };
+    if (document.startViewTransition && !calm.matches && small) {
+      // The name moves from one element to the other; two at once would cancel it.
+      const [from, to] = next ? [small, big] : [big, small];
+      from.style.viewTransitionName = "swatch";
+      const t = document.startViewTransition(() => { swap(); from.style.viewTransitionName = ""; to.style.viewTransitionName = "swatch"; });
+      t.finished.finally(() => { to.style.viewTransitionName = ""; });
+      await t.updateCallbackDone;
+    } else swap();
+    (next ? detail.querySelector("h1") : previous)?.focus({ preventScroll: !next });
+    current = next;
+  };
+  addEventListener("popstate", render);
+  document.querySelector("#back").onclick = e => { e.preventDefault(); if (history.state?.inside) history.back(); else { history.replaceState(null, "", location.pathname + location.search); render(); } };
+  list.onclick = e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); history.pushState({ inside: true }, "", a.hash); render(); };
+  if (link(location.hash.slice(1))) render();
+</script>

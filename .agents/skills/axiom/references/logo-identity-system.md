@@ -20,17 +20,19 @@ Logo = scalable system core. The system must exist before the mark.
 ## Brand token schema
 ```css
 :root {
-  --brand-ink:        oklch(0.18 0.02 250);
-  --brand-accent:     oklch(0.62 0.14 155);
-  --brand-ground:     oklch(0.98 0.01 90);
-  --brand-ground-alt: oklch(0.94 0.015 90);
-  --type-display:     "Fraunces", serif;
-  --type-body:        "Inter Tight", sans-serif;
-  --radius-sm:        4px;
-  --radius-md:        8px;
-  --radius-lg:        16px;
+  --brand-ink:        /* darkest shade of the subject's own colour */;
+  --brand-accent:     /* one signal, sampled from a named thing */;
+  --brand-ground:     /* from the colour card */;
+  --brand-ground-alt: /* one step off the ground */;
+  --type-display:     /* from the type search in directions.md */;
+  --type-body:        /* text face; may be the same family */;
+  --radius-sm:        /* follows the form language below; 0 is a valid scale */;
+  --radius-md:        ;
+  --radius-lg:        ;
 }
 ```
+The values are blank on purpose. Example values get copied into every project
+and become the next tell.
 
 ## Form language
 - Rounded forms → approachability

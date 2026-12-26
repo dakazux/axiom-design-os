@@ -2,3 +2,7 @@
 build/
 node_modules/
 sbom.json
+
+# local
+*.log
+.DS_Store

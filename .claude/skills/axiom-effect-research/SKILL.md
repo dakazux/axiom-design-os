@@ -1,26 +1,41 @@
 ---
 name: axiom-effect-research
-description: Use when a page needs motion, animation, scroll effects, hover choreography, or "cinematic feel". Turns "I feel it but can't describe it" into an auditable motion spec. Separate from the main axiom-design-engine — invoked by that engine OR directly by the user. Refuses to ship an effect whose browser-measured behavior drifts from its spec.
+description: Use when a page needs motion, animation, scroll effects, touch gestures, swipe, bottom sheets, page transitions, WebGL or a "cinematic feel", on phones or desktop; or when existing motion feels cheap, janky or generic. Turns "I feel it but can't describe it" into a spec, starts from tested mobile recipes, and measures the result against the spec in a browser.
 ---
 
 # AXIOM Effect Research
 
-## Core principle
-"Unobserved = unbuilt." An effect that exists only in a spec is not shipped.
-An effect measured in a browser and matching its spec is shipped.
+"Unobserved = unbuilt." An effect is shipped when a browser has shown it doing
+what the spec says.
 
-## Non-negotiable sequence
-1. MOTION SPEC — 7 fields, written before code (references/motion-spec.md)
-2. STACK LADDER — choose the lowest step (references/stack-ladder.md)
-3. INTEGRATION — Lenis+GSAP sync, ScrollTrigger, Three.js dispose (references/integration.md)
-4. BROWSER AUDIT — measured vs spec, FPS, reduced-motion (scripts/motion-audit.mjs)
-5. SIGNATURE DISCIPLINE — exactly one signature motion per page
+## Order
+1. **Reason.** One sentence: what does this motion tell the visitor? If the answer
+   is "it feels premium", leave it out.
+2. **Input.** Choose what drives it on a phone: thumb scroll, drag, tap. Not hover,
+   and rarely the clock. Motion tied to the finger feels expensive; motion that
+   plays at people feels like a template.
+3. **Recipe.** Pick from `references/effects.md`. Each file in `effects/` works alone
+   and is tested with touch. Take the mechanics and restyle everything visible.
+4. **Spec.** Fill `motion-spec.json` before code (`references/motion-spec.md`).
+5. **Stack.** Lowest step that can express it (`references/stack-ladder.md`,
+   `references/integration.md`).
+6. **Audit.** `node scripts/motion-audit.mjs <file|url> --spec motion-spec.json`
+7. **Look.** Screenshot the middle of the motion, not only its ends. A good effect
+   is composed at every frame.
 
-## Motion spec fields
-TRIGGER | DURATION | EASING/SPRING | INTERRUPT | EXIT | REDUCED-MOTION | STAGGER
-No field = no effect. Do not write code until all 7 are filled.
+Layers, parallax, sound or haptics: `references/depth-and-senses.md`.
 
-## Delivery gate
-An effect ships only when all 7 spec fields are filled, the stack step is justified,
-browser audit is clean (FPS >=50, reduced motion instant, compositor-only),
-and signature motion count = 1.
+## One signature
+Exactly one effect per page carries `"signature": true`. Everything else is
+feedback: under 200ms, and nobody would mention it. The same fade-and-rise on
+each section is not a signature, it is the absence of one.
+
+## Always
+- The page is complete without the effect: no script, no support, reduced motion.
+- Animate `transform`, `opacity`, `clip-path`. Never layout.
+- Loops sleep when nothing changes, off screen and in hidden tabs.
+- Everything interruptible. A new touch wins over a running animation.
+
+## Done means
+Spec complete, audit without failures, exactly one signature, middle frame looked
+at. Emulation is not a phone: report iOS Safari as untested unless it was tested.

@@ -1,0 +1,174 @@
+#!/usr/bin/env node
+// AXIOM Mobile Audit. Opens the page as a touch phone and checks what breaks
+// in a hand: overflow, targets, zoom traps, sticky hover, safe areas, contrast.
+// Also saves the screenshots that references/critique.md asks you to look at.
+//
+//   node mobile-audit.mjs <file.html|url> [--shots dir] [--json]
+//
+// Exit: 0 clean (warnings allowed) | 1 failures | 2 usage
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { requirePlaywright, toUrl, parseArgs, open, walk, MOBILE, DESKTOP } from "./browser.mjs";
+
+const args = parseArgs(process.argv.slice(2), ["json"]);
+if (!args._[0]) {
+  console.error("Usage: node mobile-audit.mjs <file.html|url> [--shots dir] [--json]");
+  process.exit(2);
+}
+const url = toUrl(args._[0]);
+const issues = [];
+const add = (level, id, detail) => issues.push({ level, id, detail });
+
+function overflow() {
+  const limit = document.documentElement.clientWidth;
+  const over = document.documentElement.scrollWidth - limit;
+  if (over <= 1) return null;
+  const clipped = el => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== "visible") return true; return false; };
+  const guilty = [...document.body.querySelectorAll("*")].filter(el => el.getBoundingClientRect().right > limit + 1 && !clipped(el));
+  const el = guilty.at(-1);
+  return `${over}px wider than the ${limit}px screen${el ? `, from <${el.tagName.toLowerCase()} class="${el.getAttribute("class") ?? ""}">` : ""}`;
+}
+
+function inspect() {
+  const out = [];
+  const add = (level, id, detail) => out.push({ level, id, detail: detail.replace(/\s+/g, " ").slice(0, 180) });
+  const style = el => getComputedStyle(el);
+  const text = el => (el.textContent ?? "").replace(/\s+/g, " ").trim();
+  const label = el => `<${el.tagName.toLowerCase()}> "${(text(el) || el.getAttribute("aria-label") || el.getAttribute("name") || el.className || "").toString().slice(0, 32)}"`;
+  const visible = el => {
+    const b = el.getBoundingClientRect(), s = style(el);
+    return b.width > 1 && b.height > 1 && s.visibility !== "hidden" && !el.closest("[inert], [aria-hidden=true]") && s.clipPath !== "inset(50%)";
+  };
+
+  const viewport = document.querySelector("meta[name=viewport]")?.content ?? "";
+  if (!/width\s*=\s*device-width/.test(viewport)) add("fail", "viewport-meta", "missing <meta name=viewport content=\"width=device-width, initial-scale=1\">");
+  if (/user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0*)?(\D|$)/.test(viewport)) add("fail", "zoom-blocked", viewport);
+
+  // Targets. WCAG 2.5.8 sets 24px with a spacing exception; 44px is the thumb floor.
+  const targets = [...document.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=switch]")].filter(visible);
+  const inline = el => el.matches("a") && style(el).display === "inline" && el.closest("p, li, dd, blockquote, figcaption, small") && text(el.closest("p, li, dd, blockquote, figcaption, small")).length > text(el).length + 8;
+  // A wrapping or associated label extends the target.
+  const area = el => { const rects = [el, ...(el.labels ?? [])].map(n => n.getBoundingClientRect()); return { w: Math.max(...rects.map(r => r.width)), h: Math.max(...rects.map(r => r.height)) }; };
+  const centre = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+  const tiny = [], small = [];
+  for (const el of targets) {
+    if (inline(el)) continue;
+    const { w, h } = area(el);
+    if (w < 24 || h < 24) {
+      const [x, y] = centre(el);
+      const crowded = targets.some(o => { if (o === el || o.contains(el) || el.contains(o)) return false; const [a, b] = centre(o); return Math.hypot(a - x, b - y) < 24; });
+      (crowded ? tiny : small).push(`${label(el)} ${Math.round(w)}x${Math.round(h)}`);
+    } else if (h < 43.5 || w < 43.5) small.push(`${label(el)} ${Math.round(w)}x${Math.round(h)}`);
+  }
+  if (tiny.length) add("fail", "target-under-24px", `${tiny.length}x: ${tiny.slice(0, 4).join(", ")}`);
+  if (small.length) add("warn", "target-under-44px", `${small.length}x: ${small.slice(0, 4).join(", ")}`);
+
+  // Forms
+  const fields = targets.filter(el => el.matches("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=submit]):not([type=button]), select, textarea"));
+  const zoomers = fields.filter(el => parseFloat(style(el).fontSize) < 16);
+  if (zoomers.length) add("fail", "ios-focus-zoom", `${zoomers.length} field(s) under 16px make iOS zoom on focus: ${label(zoomers[0])}`);
+  const unlabelled = fields.filter(el => !el.labels?.length && !el.getAttribute("aria-label") && !el.getAttribute("aria-labelledby"));
+  if (unlabelled.length) add("fail", "field-without-label", unlabelled.slice(0, 3).map(label).join(", "));
+  const keyboard = fields.filter(el => el.matches("input") && el.type === "text" && !el.inputMode && /mail|phone|tel|zip|postal|amount|otp|code/i.test(`${el.name} ${el.id}`));
+  if (keyboard.length) add("warn", "wrong-keyboard", `set type or inputmode: ${keyboard.slice(0, 3).map(label).join(", ")}`);
+
+  // Stylesheet rules that only fail on a real phone
+  const rules = [];
+  const collect = (list, media) => { for (const r of list) {
+    if (r.cssRules?.length && !r.selectorText) collect(r.cssRules, `${media} ${r.conditionText ?? r.media?.mediaText ?? ""}`);
+    if (r.selectorText) { rules.push([r, media]); if (r.cssRules?.length) collect(r.cssRules, media); }
+  } };
+  let opaque = 0;
+  for (const sheet of document.styleSheets) { try { collect(sheet.cssRules, ""); } catch { opaque++; } }
+  if (opaque) add("warn", "unreadable-css", `${opaque} cross-origin stylesheet(s) could not be checked`);
+  const matches = selector => { try { return !!document.querySelector(selector.replace(/::?(hover|focus-visible|focus|active|before|after)\b/g, "") || "*"); } catch { return false; } };
+  const sticky = rules.filter(([r, media]) => /:hover/.test(r.selectorText) && !/hover:\s*hover|any-hover/.test(media) && matches(r.selectorText));
+  if (sticky.length) add("warn", "sticky-hover", `${sticky.length} :hover rule(s) outside @media (hover: hover) stay stuck after a tap: ${sticky.slice(0, 3).map(([r]) => r.selectorText).join(", ")}`);
+  const vh = rules.filter(([r]) => /(^|[;\s])(min-)?height:\s*100vh/.test(r.style.cssText) && matches(r.selectorText));
+  if (vh.length) add("warn", "100vh", `browser chrome covers the bottom; use 100svh or 100dvh: ${vh.slice(0, 3).map(([r]) => r.selectorText).join(", ")}`);
+  const pinned = [...document.querySelectorAll("body *")].filter(el => visible(el) && style(el).position === "fixed" && Math.abs(el.getBoundingClientRect().bottom - innerHeight) < 2 && el.getBoundingClientRect().top > 40);
+  const cssText = rules.map(([r]) => r.style.cssText).join(" ");
+  if (pinned.length && !/safe-area-inset-bottom/.test(cssText)) add("fail", "safe-area", `${label(pinned[0])} sits under the home indicator; pad with env(safe-area-inset-bottom)`);
+  if (pinned.length && !/viewport-fit\s*=\s*cover/.test(viewport)) add("warn", "viewport-fit", "env(safe-area-inset-*) stays 0 without viewport-fit=cover");
+
+  // Text size and contrast on solid grounds
+  const canvas = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+  const rgba = css => { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = css; canvas.fillRect(0, 0, 1, 1); const d = canvas.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const over = (top, under) => [0, 1, 2].map(i => top[i] * top[3] + under[i] * (1 - top[3]));
+  const groundOf = el => {
+    const stack = [];
+    for (let p = el; p; p = p.parentElement) {
+      const s = style(p);
+      if (s.backgroundImage !== "none" || s.mixBlendMode !== "normal" || p.matches("canvas, video") || (p !== el && ["fixed", "absolute", "sticky"].includes(s.position) && rgba(s.backgroundColor)[3] < 0.95)) return null;
+      const c = rgba(s.backgroundColor);
+      stack.push(c);
+      if (c[3] > 0.99) break;
+    }
+    return stack.reverse().reduce((under, top) => over(top, under), [255, 255, 255]);
+  };
+  const small12 = [], faint = [], unpainted = [];
+  for (const el of document.body.querySelectorAll("*")) {
+    if (!visible(el) || el.closest("svg, script, style, noscript") || ![...el.childNodes].some(n => n.nodeType === 3 && n.data.trim())) continue;
+    const s = style(el), size = parseFloat(s.fontSize);
+    if (size < 12) small12.push(`${label(el)} ${size}px`);
+    if (parseFloat(s.opacity) < 1 || el.matches(":disabled")) continue;
+    const ground = groundOf(el);
+    if (!ground) continue;
+    if (rgba(s.color)[3] < 0.05) { unpainted.push(label(el)); continue; } // drawn by a canvas or a clip
+    const [a, b] = [lum(over(rgba(s.color), ground)), lum(ground)].sort((x, y) => y - x);
+    const ratio = (a + 0.05) / (b + 0.05), need = size >= 24 || (size >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5;
+    if (ratio < need - 0.01) faint.push(`${label(el)} ${ratio.toFixed(2)}:1 needs ${need}`);
+  }
+  if (small12.length) add("warn", "text-under-12px", `${small12.length}x: ${small12.slice(0, 3).join(", ")}`);
+  if (faint.length) add("fail", "contrast", `${faint.length}x: ${faint.slice(0, 4).join(", ")}`);
+  if (unpainted.length) add("warn", "contrast-by-eye", `transparent text, check the screenshot: ${unpainted.slice(0, 3).join(", ")}`);
+  return out;
+}
+
+const browser = await requirePlaywright().launch();
+const shots = args.shots;
+if (shots) mkdirSync(shots, { recursive: true });
+const saved = [];
+const shoot = async (page, name, options = {}) => {
+  if (!shots) return;
+  const path = join(shots, `${name}.png`);
+  await page.screenshot({ path, ...options });
+  saved.push(path);
+};
+try {
+  const phone = await browser.newPage(MOBILE);
+  await open(phone, url);
+  await shoot(phone, "mobile-first-screen");
+  await walk(phone);
+  issues.push(...await phone.evaluate(inspect));
+  await shoot(phone, "mobile-full", { fullPage: true });
+  for (const width of [320, 360, 430]) {
+    await phone.setViewportSize({ width, height: 780 });
+    const wide = await phone.evaluate(overflow);
+    if (wide) { add("fail", "horizontal-overflow", wide); break; }
+  }
+  await phone.setViewportSize({ width: 844, height: 390 });
+  const wide = await phone.evaluate(overflow);
+  if (wide) add("fail", "landscape-overflow", wide);
+  await phone.evaluate(() => scrollTo(0, 0));
+  await shoot(phone, "mobile-landscape");
+  if (shots) {
+    const desk = await browser.newPage(DESKTOP);
+    await open(desk, url);
+    await shoot(desk, "desktop-first-screen");
+    await walk(desk);
+    await shoot(desk, "desktop-full", { fullPage: true });
+  }
+} finally {
+  await browser.close();
+}
+
+const failed = issues.filter(i => i.level === "fail");
+if (args.json) console.log(JSON.stringify({ url, issues, screenshots: saved }, null, 2));
+else {
+  console.log(`Mobile Audit: ${failed.length ? "FAIL" : "PASS"}  (${failed.length} failures, ${issues.length - failed.length} warnings)`);
+  for (const i of issues.sort((a, b) => a.level.localeCompare(b.level))) console.log(`  ${i.level.toUpperCase()}  ${i.id}: ${i.detail}`);
+  for (const path of saved) console.log(`  shot  ${path}`);
+}
+process.exitCode = failed.length ? 1 : 0;

@@ -32,7 +32,7 @@ Status values: `pass` | `fail` | `out-of-scope + reason`.
 ## CI wiring
 ```yaml
 - run: npm ci --ignore-scripts
-- run: node scripts/tell-score.mjs build/index.html
 - run: osv-scanner --recursive .
-- run: node scripts/motion-audit.mjs --url http://localhost:3000
+- run: node .agents/skills/axiom/scripts/gate.mjs http://localhost:3000
 ```
+A complete workflow is in `templates/axiom-starter/axiom-gate.yml`.

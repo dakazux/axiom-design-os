@@ -1,41 +1,26 @@
-# Memory Schema — entity-anchored design memory
+# Memory: decisions as a graph
 
-## Storage location
-`.axiom/memory/<entity>.jsonl` — append-only. Superseded records use `"superseded_by": "<id>"`.
+`node scripts/memory.mjs` keeps `.axiom/memory/graph.jsonl`, append-only, private
+to the project (keep `.axiom/` out of git).
 
-## Entity anchors
-- `brand.ink`, `brand.accent`, `brand.ground`
-- `type.display`, `type.body`
-- `motion.signature`
-- `component.button`, `component.card`
-- `identity.logo`
-- `project.reference-line`
-
-## Record types
-- `Decision`: Design Read approved
-- `Correction`: user rejected a choice
-- `Incident`: security gate changed the design
-- `Lesson`: motion verified in browser
-- `Preference`: brand tokens frozen
-
-## Record format
-```json
-{
-  "id": "mem_2026_12_25_001",
-  "type": "Decision",
-  "entity": "project.reference-line",
-  "value": "Rauno-craft",
-  "provenance": {
-    "file": ".axiom/design-read.md",
-    "line": 4,
-    "commit": "a3f9c21"
-  },
-  "created_at": "2026-12-25T10:14:00Z",
-  "superseded_by": null
-}
+```bash
+node scripts/memory.mjs add brand.accent --value "oklch(52% 0.13 40)" --why "brick of the workshop wall" --source .axiom/design-read.md:3
+node scripts/memory.mjs add component.button --value "solid, square" --why "one action per screen" --on brand.accent
+node scripts/memory.mjs recall component.button
 ```
 
-Provenance is mandatory. Missing provenance marks `"ungrounded": true`.
-Never delete; supersede. Conflicts on the same entity are marked
-`"conflicting": true` for human resolution. Recall only records for the
-entity being edited. Before asking about an entity, inspect its JSONL file.
+`--on` names what a decision rests on. Recall shows both directions: what it rests
+on, and what a change would affect. Changing something others rest on prints them.
+
+**Entities:** `brand.*` `type.*` `motion.signature` `component.*` `identity.logo`
+`project.reference-line` `project.deal` `copy.voice`
+
+**Types:** `Decision` (default), `Correction` (the user rejected something),
+`Incident` (a gate forced a change), `Lesson` (learned in a browser),
+`Preference` (the user's standing wish).
+
+- Recall an entity before editing it. Record a correction the moment it is made.
+- Always give `--why`. A value without a reason gets overturned next week.
+- `--source` is the evidence. Without it the record is marked ungrounded.
+- Nothing is deleted; a new value replaces the old and history stays.
+- No personal data, no client secrets.

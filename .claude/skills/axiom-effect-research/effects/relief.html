@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relief</title>
+<!-- RELIEF. A word pressed into a surface; the finger is the lamp. One WebGL quad, no library.
+     Real text stays in the DOM. The loop sleeps when nothing moves, off screen, and in hidden tabs.
+     Take the mechanics, not the look: the styling here is deliberately plain. -->
+<style>
+  body { margin: 0; background: #b9bdb6; color: #20241f; font: 18px/1.5 ui-serif, serif; }
+  .plate { position: relative; height: 78svh; touch-action: pan-y; overflow: hidden; }
+  .plate canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  h1 { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font: 700 min(30vw, 260px)/1 ui-serif, Georgia, serif; }
+  .lit h1 { color: transparent; }
+  p { padding: 24px 20px 40svh; margin: 0; max-width: 32em; }
+</style>
+<div class="plate"><canvas aria-hidden="true"></canvas><h1>Salt</h1></div>
+<p>Drag across the plate and the shadows answer. On a phone that is only scrolling, the lamp follows the page instead.</p>
+<script>
+(() => {
+  const plate = document.querySelector(".plate"), canvas = plate.querySelector("canvas"), title = plate.querySelector("h1");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const gl = canvas.getContext("webgl", { antialias: false, powerPreference: "low-power" });
+  if (!gl) return; // The heading is already readable.
+  const FRAG = `precision highp float; uniform sampler2D t; uniform vec2 r, m; varying vec2 v;
+    float grain(vec2 p){ return fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453); }
+    void main(){ vec2 e = 1.5 / r; float h = texture2D(t, v).r;
+      vec2 s = vec2(texture2D(t, v + vec2(e.x, 0.)).r - texture2D(t, v - vec2(e.x, 0.)).r, texture2D(t, v + vec2(0., e.y)).r - texture2D(t, v - vec2(0., e.y)).r);
+      vec3 n = normalize(vec3(s * 2.6 + (grain(v * r / 2.) - .5) * .10, 1.));
+      vec2 d = (m - v) * vec2(r.x / r.y, 1.); vec3 l = normalize(vec3(d, .34));
+      float lit = max(dot(n, l), 0.) * (1.15 / (1. + dot(d, d) * 1.4));
+      gl_FragColor = vec4(mix(vec3(.30,.33,.31), vec3(.93,.93,.89), lit) - h * .05, 1.); }`;
+  let program, dirty = true, visible = true, frame = 0, touched = false;
+  const now = { x: 0.2, y: 0.85 }, goal = { x: 0.2, y: 0.85 };
+  function build() {
+    program = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, "attribute vec2 p; varying vec2 v; void main(){ v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }"], [gl.FRAGMENT_SHADER, FRAG]]) {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(program, s);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.bindAttribLocation(program, 0, "p"); gl.linkProgram(program); gl.useProgram(program);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    return true;
+  }
+  function size() {
+    const d = Math.min(devicePixelRatio, 1.5); // Full DPR triples the work and nobody sees it in grain.
+    const w = Math.round(plate.clientWidth * d), h = Math.round(plate.clientHeight * d);
+    canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h);
+    const c = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = c.getContext("2d"), s = getComputedStyle(title);
+    g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.filter = `blur(${2 * d}px)`; // Soft edge = slope. Without canvas filter the edge is just sharper.
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `${s.fontWeight} ${parseFloat(s.fontSize) * d}px ${s.fontFamily}`;
+    g.fillText(title.textContent, w / 2, h / 2);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.uniform2f(gl.getUniformLocation(program, "r"), w, h);
+    dirty = true; wake();
+  }
+  function tick() {
+    now.x += (goal.x - now.x) * (calm.matches ? 1 : 0.12); now.y += (goal.y - now.y) * (calm.matches ? 1 : 0.12);
+    gl.uniform2f(gl.getUniformLocation(program, "m"), now.x, now.y); gl.drawArrays(gl.TRIANGLES, 0, 3); dirty = false;
+    frame = visible && Math.abs(goal.x - now.x) + Math.abs(goal.y - now.y) > 0.002 ? requestAnimationFrame(tick) : 0;
+  }
+  const wake = () => { if (visible && !document.hidden) frame ||= requestAnimationFrame(tick); };
+  if (!build()) return;
+  plate.classList.add("lit");
+  plate.addEventListener("pointermove", e => { const b = plate.getBoundingClientRect(); touched = true; goal.x = (e.clientX - b.left) / b.width; goal.y = 1 - (e.clientY - b.top) / b.height; wake(); });
+  plate.addEventListener("pointerleave", () => { touched = false; });
+  addEventListener("scroll", () => { if (touched || calm.matches) return; const p = Math.min(1, scrollY / plate.clientHeight); goal.x = 0.2 + p * 0.7; goal.y = 0.85 - p * 0.5; wake(); }, { passive: true });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (dirty) wake(); }).observe(plate);
+  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); cancelAnimationFrame(frame); frame = 0; plate.classList.remove("lit"); });
+  canvas.addEventListener("webglcontextrestored", () => { if (build()) { plate.classList.add("lit"); size(); } });
+  document.fonts.ready.then(() => new ResizeObserver(size).observe(plate));
+})();
+</script>

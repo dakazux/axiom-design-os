@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rail</title>
+<!-- RAIL. Native horizontal scroll with depth. No JavaScript.
+     The picture drifts inside its frame as the frame crosses the screen. Without support it is a plain snap rail.
+     Take the mechanics, not the look: the styling here is deliberately plain. -->
+<style>
+  body { margin: 0; min-height: 100svh; display: grid; align-content: center; font: 17px/1.4 ui-serif, serif; background: #ece9f0; color: #1d1a24; }
+  h1 { margin: 0 20px 20px; font-size: 30px; font-weight: 500; }
+  .rail { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; padding-inline: 20px; scrollbar-width: none; }
+  .rail:focus-visible { outline: 3px solid #1d1a24; outline-offset: 6px; }
+  /* 78% leaves the next frame peeking in, which is the only scroll hint needed. */
+  figure { flex: 0 0 min(78%, 420px); margin: 0; scroll-snap-align: start; }
+  .frame { overflow: hidden; aspect-ratio: 4 / 5; }
+  .frame div { width: 136%; height: 100%; margin-left: -18%; background: repeating-linear-gradient(100deg, var(--a) 0 9%, var(--b) 9% 22%, var(--c) 22% 30%); }
+  figcaption { padding-top: 10px; }
+  figure:nth-child(1) { --a: #5d7f6e; --b: #a8bda9; --c: #22362d; } figure:nth-child(2) { --a: #c26b4d; --b: #e6c3a9; --c: #4a211a; }
+  figure:nth-child(3) { --a: #55698f; --b: #b9c4d8; --c: #1f2940; } figure:nth-child(4) { --a: #b08d2f; --b: #e2d3a0; --c: #4b3b10; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view(inline)) {
+      .frame { view-timeline: --frame inline; }
+      .frame div { animation: drift linear both; animation-timeline: --frame; }
+      @keyframes drift { from { transform: translateX(13%); } to { transform: translateX(-13%); } }
+    }
+  }
+</style>
+<h1>Four rooms</h1>
+<div class="rail" tabindex="0" role="region" aria-label="Rooms, scrolls sideways">
+  <figure><div class="frame"><div></div></div><figcaption>Garden side</figcaption></figure>
+  <figure><div class="frame"><div></div></div><figcaption>Kiln</figcaption></figure>
+  <figure><div class="frame"><div></div></div><figcaption>Reading room</figcaption></figure>
+  <figure><div class="frame"><div></div></div><figcaption>Attic</figcaption></figure>
+</div>

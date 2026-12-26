@@ -1,0 +1,8 @@
+{
+  "name": "axiom",
+  "description": "AXIOM design skills",
+  "owner": { "name": "AXIOM contributors" },
+  "plugins": [
+    { "name": "axiom-design-os", "source": "./", "description": "Dealt directions, mobile-first effects, browser-measured design gates." }
+  ]
+}

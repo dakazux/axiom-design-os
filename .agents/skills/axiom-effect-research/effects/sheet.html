@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sheet</title>
+<!-- SHEET. Bottom sheet that follows the finger and respects a flick.
+     Native <dialog> supplies focus trap, Esc and inert page. Dragging is optional: the button closes it too.
+     Take the mechanics, not the look: the styling here is deliberately plain. -->
+<style>
+  body { margin: 0; min-height: 100svh; display: grid; place-content: center; font: 17px/1.5 ui-serif, serif; background: #dfe3e8; color: #141a22; }
+  button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 3px; background: #141a22; color: #f4f6f8; font: inherit; touch-action: manipulation; }
+  button:focus-visible, .body:focus-visible { outline: 3px solid #35608f; outline-offset: 2px; }
+  dialog { --y: 0px; --veil: 1; position: fixed; inset: auto 0 0; width: 100%; max-width: 560px; max-height: 88dvh; margin: 0 auto; padding: 0; border: 0; border-radius: 14px 14px 0 0; background: #f6f8fa; color: inherit; overflow: visible; transform: translateY(var(--y)); }
+  dialog[open] { display: flex; flex-direction: column; }
+  /* Fills the gap when the sheet is pulled up past its end. */
+  dialog::after { content: ""; position: absolute; inset: 100% 0 auto; height: 120px; background: inherit; }
+  dialog::backdrop { background: rgb(10 16 24 / 0.5); opacity: var(--veil); }
+  .grip { display: grid; place-items: center; height: 44px; touch-action: none; cursor: grab; }
+  .grip::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: #9aa6b3; }
+  .body { overflow-y: auto; overscroll-behavior: contain; padding: 0 20px calc(20px + env(safe-area-inset-bottom)); }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog { transition: transform 340ms cubic-bezier(0.2, 0.9, 0.25, 1); }
+    dialog::backdrop { transition: opacity 340ms linear; }
+    dialog.dragging, dialog.dragging::backdrop { transition: none; }
+    @starting-style { dialog[open] { transform: translateY(100%); } dialog[open]::backdrop { opacity: 0; } }
+  }
+</style>
+<button type="button" id="open">Open the sheet</button>
+<dialog id="sheet" aria-labelledby="t">
+  <div class="grip"></div>
+  <div class="body" tabindex="0">
+    <h2 id="t">Pull it down</h2>
+    <p>Slow drags follow the finger. A quick flick closes it from any height. Pulling up resists.</p>
+    <p>Content scrolls on its own and never drags the page behind it.</p>
+    <button type="button" id="close">Close</button>
+  </div>
+</dialog>
+<script>
+  const sheet = document.querySelector("#sheet"), grip = sheet.querySelector(".grip");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let start = 0, last = 0, lastTime = 0, speed = 0, dragging = false;
+  const place = y => {
+    // Past the end the sheet gives way less and less.
+    sheet.style.setProperty("--y", `${y < 0 ? -(Math.abs(y) ** 0.72) : y}px`);
+    sheet.style.setProperty("--veil", Math.max(0, 1 - Math.max(0, y) / sheet.offsetHeight));
+  };
+  const reset = () => { sheet.style.removeProperty("--y"); sheet.style.removeProperty("--veil"); };
+  const close = () => {
+    if (calm.matches) { sheet.close(); return; }
+    place(sheet.offsetHeight);
+    // transitionend can be skipped when the tab is hidden, so a timer decides.
+    setTimeout(() => { sheet.close(); reset(); }, 340);
+  };
+  document.querySelector("#open").onclick = () => { reset(); sheet.showModal(); };
+  document.querySelector("#close").onclick = close;
+  sheet.addEventListener("cancel", e => { e.preventDefault(); close(); });
+  sheet.addEventListener("click", e => { if (e.target === sheet && e.clientY < sheet.getBoundingClientRect().top) close(); });
+  grip.addEventListener("pointerdown", e => {
+    dragging = true; start = last = e.clientY; lastTime = e.timeStamp; speed = 0;
+    grip.setPointerCapture(e.pointerId); sheet.classList.add("dragging");
+  });
+  grip.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const dt = Math.max(1, e.timeStamp - lastTime);
+    speed = 0.7 * ((e.clientY - last) / dt) + 0.3 * speed;
+    last = e.clientY; lastTime = e.timeStamp;
+    place(e.clientY - start);
+  });
+  const end = e => {
+    if (!dragging) return;
+    dragging = false; sheet.classList.remove("dragging");
+    if (e.timeStamp - lastTime > 80) speed = 0; // finger rested before lifting
+    const gone = speed > 0.5 || (last - start > sheet.offsetHeight * 0.4 && speed > -0.2);
+    gone ? close() : reset();
+  };
+  grip.addEventListener("pointerup", end);
+  grip.addEventListener("pointercancel", end);
+</script>

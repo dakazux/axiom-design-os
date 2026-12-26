@@ -12,9 +12,20 @@ KARŞIT REFERANS: [kaçınılacak çizgi — ör. "glassmorphism, mor gradyan"]
 |---|---|---|---|
 | Rauno-craft | Non-negotiable | CSS-only + micro-interactions | < 10 |
 | Linear/Vercel | Non-negotiable | Motion (30–50KB), no scroll-jacking | < 15 |
-| Editorial | Non-negotiable | Type-driven, no motion signatures | < 15 |
-| Awwwards SOTY | Non-negotiable | GSAP + Lenis + Three.js (if 3D content) | < 20 (cinematic credit allowed) |
+| Editorial | Non-negotiable | One quiet, type-driven signature | < 15 |
+| Awwwards SOTY | Non-negotiable | CSS scroll timelines first; GSAP or WebGL when they cannot express it | < 15 |
 | Minimal | Non-negotiable | Hover only, zero scroll choreography | < 10 |
+
+YOĞUNLUK sets the `--register` of `deal.mjs`: sinematik, editorial, enstrümantal
+or minimal (the English names work too).
+
+## Example
+
+KİM İÇİN:        Akşam yemeği için o gün yer arayan mahalle sakinleri, telefonda
+HANGİ DUYGU:     sıcak, dobra, aceleci
+YOĞUNLUK:        editorial
+REFERANS ÇİZGİSİ:editorial
+KARŞIT REFERANS: karanlık fonda altın yazılı "fine dining" sitesi
 
 ## Anti-reference examples (state at least one)
 
@@ -25,4 +36,5 @@ KARŞIT REFERANS: [kaçınılacak çizgi — ör. "glassmorphism, mor gradyan"]
 
 ## Rule
 The reference line sets EVERY downstream default. If you cannot fill all five
-lines, you are not ready to write code. Ask the user — do not guess.
+lines, you are not ready to write code. Infer what the request and repo support,
+say which lines you inferred, and ask only about the rest.

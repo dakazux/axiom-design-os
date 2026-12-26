@@ -1,24 +1,38 @@
-# AI Design Tells — 27 items, 0–100 Tell Score
+# AI Design Tells: 31 items, 0-100 Tell Score
 
-Lower is better. 0 = human-made (A), 77 = textbook AI slop (F).
-A single page can drop from 77 to 0 by changing only design choices —
-content and structure stay fixed. This is the proof that tells are
-countable, not a "vibe".
+Lower is better. The score counts recognisable defaults; it does not measure
+beauty. A blank page scores 0. That is why `critique.md` comes after it.
 
 ## Scoring
-- Each tell has a weight (1–5). Sum of triggered tells = raw score.
-- Raw score is capped at 100.
-- Craft credits (bottom section) subtract from the score.
-- Final score = max(0, raw − credits).
+- `tell-score.mjs` opens the page in Chromium and reads computed styles, so
+  Tailwind, CSS-in-JS and external stylesheets are all seen.
+- Each tell found adds its weight once. The sum is capped at 100.
+- Nothing subtracts. Earlier versions gave credits for craft, and three lines of
+  unused CSS could turn the worst page into a perfect score.
+- Without a browser it falls back to text patterns. That mode can block a page
+  but never pass one (exit 3).
 
 ## Gates
-- >30 → HARD BLOCK. Do not ship. Mark "AI default".
-- 15–30 → WARN + mandatory refactor. Close color, type, layout tells one by one.
-- <15 → PASS. Ship with craft credit noted.
+- over 30: HARD BLOCK (exit 31)
+- 15-30: REFACTOR (exit 15)
+- under 15: PASS (exit 0)
+
+## Weights and detector ids
+
+| Weight | Ids |
+|---|---|
+| 12 | `violet-gradient` `gradient-text` `card-trio` `neon-dark` `cream-terracotta` |
+| 10 | `glow-cta` |
+| 8 | `violet-accent` `emoji-icon` `centered-hero` `eyebrow` `uniform-reveal` `vague-headline` |
+| 6 | `glass` `soft-shadow` `pill-badge` `accent-word` `bento` `pill-nav` `stock-serif` `italic-serif` `default-face` `staccato-copy` `stat-row` |
+| 4 | `status-dot` `cream-ground` `pure-black` `single-radius` `numbered-labels` `logo-marquee` |
+
+Judged by eye, not by script: 9, 16, 23, 24. The Severity column below is the
+original 1-5 impression; the table above is what the script uses.
 
 ## Wave 1 (2023–2024)
 
-| # | Tell | Weight | Banned? | Replacement |
+| # | Tell | Severity | Banned? | Replacement |
 |---|---|---|---|---|
 | 1 | Violet/indigo gradient (hero, buttons, glow) | 5 | BANNED | Flat color, "dealt palette" |
 | 2 | Gradient-filled heading text | 5 | BANNED | Solid ink |
@@ -32,7 +46,7 @@ countable, not a "vibe".
 
 ## Wave 2 (2025)
 
-| # | Tell | Weight | Banned? | Replacement |
+| # | Tell | Severity | Banned? | Replacement |
 |---|---|---|---|---|
 | 10 | Eyebrow/kicker: tiny tracked uppercase above every heading | 4 | BANNED | Fold into heading, or delete |
 | 11 | Pill badge above hero ("New", "Beta") | 3 | BANNED | Say it in a supporting line |
@@ -47,7 +61,7 @@ countable, not a "vibe".
 
 ## Wave 3 (2025–2026) — "the cure became a tell"
 
-| # | Tell | Weight | Banned? | Replacement |
+| # | Tell | Severity | Banned? | Replacement |
 |---|---|---|---|---|
 | 20 | Yellow-cream ground + terracotta/rust/clay accent | 5 | BANNED together; terracotta alone BANNED; cream = WARN | Low-chroma stone, deep ink, photo, or full warm field |
 | 21 | High-contrast / soft serif display ("premium" shortcut) | 3 | No rule | Dealt type system — any class, chosen |
@@ -58,24 +72,22 @@ countable, not a "vibe".
 | 26 | Single border-radius everywhere | 2 | Warn | Scaled radius tokens |
 | 27 | Inter (or system default) on white | 3 | Warn | Serif display + negative tracking OR characterful grotesk |
 
-## Craft credits (subtract from score)
+## Wave 4 (2026)
 
-| Credit | Value | Evidence |
-|---|---|---|
-| Original type system (display + body pairing, negative tracking) | −8 | Font files + scale in CSS |
-| Editorial grid (asymmetric, columned, not broadsheet) | −6 | Grid definition in CSS |
-| Designed micro-states (empty, loading, error, success) | −8 | 4 state files/screens |
-| Specific brand voice (not "build the future of work") | −5 | Copy samples |
-| Hairline rules + scaled radius tokens + layered surfaces | −4 | Token file |
-| ONE signature motion (not repeated per section) | −6 | Motion spec doc |
-| Real imagery (not stock, not AI-generated) | −5 | Asset provenance |
+Added from reading generated pages, not from a survey. Treat as provisional.
 
-## Measurement procedure
-- Build-time: `node scripts/tell-score.mjs build/index.html` (exit code = score)
-- Live-site: `node scripts/motion-audit.mjs --url https://... --audit-tells`
-- CI gate: exit code >30 fails the build; 15–30 exits with warning; <15 passes.
+| # | Tell | Severity | Banned? | Replacement |
+|---|---|---|---|---|
+| 28 | Staccato copy: "No X. No Y. Just Z.", "Not a tool. A partner.", "Fast. Simple. Secure." | 3 | Warn | One sentence with a fact in it |
+| 29 | 01 / 02 / 03 labels on sections that have no order | 2 | Warn | Number only real sequences |
+| 30 | Row of round-number stats ("10k+ users, 99.9%, 24/7") | 3 | Warn | One true number, with its source |
+| 31 | Endless logo marquee | 2 | Warn | A still list, or nothing |
+
+## Waivers
+`--waive id:reason` keeps a finding visible but out of the score. For facts the
+client owns (a violet logo, a serif wordmark), never for preference.
 
 ## Critical insight
 Every "use X instead of Y" list becomes the next wave of tells within months.
-AXIOM recommends procedures, not products: "derive from the subject,
-pull from a library" — never "use font Z".
+Banning violet gave us cream and terracotta. AXIOM recommends procedures, not
+products: deal a direction, derive it from the subject, look at the result.

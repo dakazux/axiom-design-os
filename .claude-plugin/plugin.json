@@ -1,0 +1,11 @@
+{
+  "name": "axiom-design-os",
+  "version": "2.0.0",
+  "description": "Design skills that deal a direction, build for the phone first, and measure the result in a real browser.",
+  "author": { "name": "AXIOM contributors" },
+  "homepage": "https://github.com/dakazux/axiom-design-os",
+  "repository": "https://github.com/dakazux/axiom-design-os",
+  "license": "MIT",
+  "keywords": ["design", "mobile", "motion", "frontend", "skills"],
+  "skills": ["./.agents/skills/"]
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chapters</title>
+<!-- CHAPTERS. A pinned picture that is wiped to the next one by scrolling. No JavaScript.
+     Default layout is a plain stack; pinning is added only where scroll timelines exist and motion is welcome.
+     Take the mechanics, not the look: the styling here is deliberately plain. -->
+<style>
+  body { margin: 0; font: 18px/1.5 ui-serif, serif; background: #161b22; color: #eef0ec; }
+  .pad { padding: 18svh 20px; max-width: 32em; }
+  figure { margin: 0; }
+  .plate { height: 62svh; background: linear-gradient(var(--sky) 0 58%, var(--land) 58%); }
+  figure:nth-child(1) { --sky: #d8c49a; --land: #6d5a34; } figure:nth-child(2) { --sky: #8ba7b8; --land: #2f4a52; } figure:nth-child(3) { --sky: #2b3350; --land: #0d1020; }
+  figcaption { padding: 20px 20px calc(32px + env(safe-area-inset-bottom)); background: #161b22; }
+  figcaption b { display: block; font-size: 30px; font-weight: 500; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .story { height: 340svh; view-timeline: --story; }
+      .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+      figure { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; }
+      .plate { height: auto; }
+      figure + figure { animation: wipe linear both; animation-timeline: --story; }
+      figure:nth-child(2) { animation-range: contain 18% contain 42%; }
+      figure:nth-child(3) { animation-range: contain 60% contain 84%; }
+      @keyframes wipe { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+    }
+  }
+</style>
+<div class="pad"><p>One valley, three hours. Scroll slowly.</p></div>
+<section class="story"><div class="stage">
+  <figure><div class="plate"></div><figcaption><b>16:10</b>Dust still in the air.</figcaption></figure>
+  <figure><div class="plate"></div><figcaption><b>18:40</b>The river takes the light first.</figcaption></figure>
+  <figure><div class="plate"></div><figcaption><b>20:55</b>Only the ridge is left.</figcaption></figure>
+</div></section>
+<div class="pad"><p>The page continues at its normal pace.</p></div>

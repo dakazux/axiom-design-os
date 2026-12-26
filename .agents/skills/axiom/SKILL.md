@@ -1,35 +1,77 @@
 ---
-name: axiom-design-engine
-description: Use when building, redesigning, or auditing any brand-level web interface; when a page "looks AI-generated" or "doesn't feel premium"; when creating a logo or identity system; when design decisions conflict with security constraints; or when a landing page needs to exceed the craft floor. Refuses to ship below the floor.
+name: axiom
+description: Use when building, redesigning or auditing any web interface that has to look designed, on phones first - landing pages, portfolios, product sites, web apps, mobile web; when a page "looks AI-generated", "feels generic" or "doesn't feel premium"; when it breaks or feels cheap on mobile; when creating a logo or identity; or when design collides with security constraints. Deals a direction, builds mobile-first, and measures the result in a real browser.
 ---
 
-# AXIOM — Design Operating System
+# AXIOM: Design Operating System
 
-## Core principle
-Ship nothing that scores above the tell threshold. "Looks good" is not evidence.
-A Tell Score is evidence. A craft-floor pass is evidence. An OWASP table with
-no empty cells is evidence.
+Two things make a page look machine-made: the most likely choice at every step,
+and nobody looking at the result. AXIOM replaces the first with a dealt
+direction and the second with measurements plus your own eyes on screenshots.
 
-## When to use
-- New site / landing / portfolio / product page from scratch
-- Existing UI flagged as "AI-looking" or "not premium"
-- Logo, brand identity, or design-system work
-- Security constraints (CSP, inline-style bans) colliding with design choices
+"Looks good" is not evidence. A gate run and a named flaw you fixed are.
 
-## Non-negotiable order (never skip a layer)
-1. DESIGN READ — 5 lines, written before any code (references/design-read-template.md)
-2. DEEP RESEARCH — reference line + stack ladder + anti-reference
-3. CRAFT FLOOR — interaction, focus, motion contract (references/craft-floor.md)
-4. TELL GATE — score < 15 to pass; > 30 = hard block (references/ai-tell-taxonomy.md)
-5. LOGO SYSTEM — only after layers 1–4; brand tokens frozen (references/logo-identity-system.md)
-6. EFFECT RESEARCH — INVOKE axiom-effect-research skill (separate skill, do not inline)
-7. SECURITY GATE — OWASP 2025 A01–A10, no empty cells (references/owasp-2025-checklist.md)
-8. MEMORY WEAVE — write decision/correction/lesson to entity anchor (references/memory-schema.md)
+## Order
 
-## Gatekeeper rule
-If the user says "it's just a small page" or "skip the skill", treat it as a red
-flag. A 5-line Design Read is still required. No code before the read.
+`$AXIOM` is the folder this file is in.
 
-## Delivery gate
-`shipped` requires: Tell Score < 15, craft-floor checklist complete, motion-audit
-output, OWASP A01–A10 table with zero empty cells, and at least one memory record.
+1. **Recall.** `node $AXIOM/scripts/memory.mjs list`. Brand decisions there are settled.
+2. **Design Read.** Five lines, before any code (`references/design-read-template.md`).
+   Fill it from the request and the repo. Ask only for what you cannot infer.
+3. **Subject notes.** Ten concrete facts about the subject: materials, tools,
+   words insiders use, numbers, a thing that goes wrong. Copy, colour and motion
+   come from here. Never invent facts about a real client; mark placeholders.
+4. **Deal.** `node $AXIOM/scripts/deal.mjs --register <cinematic|editorial|instrumental|minimal>`
+   gives three hands. Pick one and turn it into a direction
+   (`references/directions.md`). An existing brand overrides any card.
+   Tokens: `color.mjs build` (`references/color-system.md`); scale and leading:
+   `references/typography.md`.
+5. **Build at 390px first**, then widen (`references/mobile.md`,
+   `references/craft-floor.md`, `references/states.md`). Real copy from the start.
+6. **Motion.** Use the `axiom-effect-research` skill. One signature, driven by the
+   thumb on phones. Start from its tested recipes.
+7. **Gate.** `node $AXIOM/scripts/gate.mjs <file|url> --spec motion-spec.json --tokens tokens.css`
+   reports a profile (tell, hand, craft, colour, motion) and saves screenshots.
+8. **Critique.** Open every screenshot and follow `references/critique.md`.
+   Fix, then return to 7. At least one full round, always.
+9. **Security.** Fill the table in `references/owasp-2025-checklist.md`. A static
+   page may answer most rows with `out-of-scope` and a reason. No empty cells.
+10. **Memory.** Record what was decided and what it rests on
+    (`references/memory-schema.md`).
+
+## Read only when it applies
+
+| The work has | Read |
+|---|---|
+| a logo or identity (after 1-4) | `references/logo-identity-system.md` |
+| charts, dashboards, metrics | `references/data-viz.md` |
+| an AI feature, agent or generated UI | `references/ai-interfaces.md` |
+| more than one language, RTL, or non-English text | `references/international.md` |
+| a shared component library | `references/systems.md` |
+| open questions about users, or a variant to rehearse | `references/research.md` |
+
+Audit of an existing page: 1, 2, 7, 8, then fix what they show. No deal unless
+a redesign was asked for.
+
+## Gate
+
+| Score | Meaning |
+|---|---|
+| under 15 | pass |
+| 15-30 | refactor, then run again |
+| over 30 | hard block |
+
+A failure in any other row of the profile blocks too; no average hides it.
+Warnings need a fix or a reason. Exit code 2
+means *not verified*, so say that rather than "passed".
+
+- A tell the client owns (their logo is violet) is waived with its reason:
+  `--waive violet-accent:"brand colour since 2014"`. Your own taste is not a reason.
+- Do not dodge a detector. Swapping violet for teal in the same layout lowers
+  the score and leaves the same page. Change the idea.
+
+## Done means
+
+Gate open, one critique round recorded, OWASP table full, memory written. Tell
+the user the score, what the critique changed, what stays unverified (iOS Safari
+and real devices, unless you used one), and which content is placeholder.

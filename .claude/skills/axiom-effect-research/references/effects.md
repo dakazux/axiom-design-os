@@ -1,0 +1,33 @@
+# Effect recipes
+
+Open the files in `effects/` directly in a browser. No dependencies, no build.
+
+| File | Thumb does | Good for | Poor for | JS |
+|---|---|---|---|---|
+| `collapse.html` | scrolls | a name or title worth seeing huge | titles over one line | none |
+| `chapters.html` | scrolls | states of one thing: hours, stages, before/after | unrelated pictures | none |
+| `rail.html` | swipes sideways | 4-9 pictures of equal rank | anything people must not miss | none |
+| `morph.html` | taps | list to detail, galleries, menus | long pages on both sides | small |
+| `sheet.html` | taps, flicks away | detail, filters, booking, index | a first message or a cookie wall | small |
+| `deck.html` | throws | choosing, browsing one at a time | comparing | small |
+| `scrub.html` | drags | objects, time, ageing, before/after | things without a second side | small |
+| `relief.html` | drags, scrolls | surfaces, craft, print, stone, metal | text over 8 letters | WebGL |
+| `press.html` | presses | every control | being the signature, except in minimal work | none |
+
+## Making a recipe yours
+A recipe used as it comes is a template again. Change at least two:
+- **Material:** what moves should be the subject, not a rectangle
+- **Direction:** along the subject's own axis (a drawer slides, a page turns)
+- **Weight:** heavy things start late and stop slowly, paper overshoots
+- **End state:** the last frame should be a layout in its own right
+
+## Building your own
+Name a physical behaviour in the subject and list its phases (cloth: lift, lag,
+settle). Map the phases to scroll position or drag distance. Build it grey first.
+If grey boxes are not satisfying to move, colour will not save it.
+
+## Known limits
+- Scroll-driven recipes need iOS 26. Older phones get the still version.
+- `relief.html` blurs its height map with canvas `filter`; where that is missing
+  the edge is harder, nothing breaks.
+- `:active` on iOS needs one touch listener on the page (see `press.html`).

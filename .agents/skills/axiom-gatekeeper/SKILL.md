@@ -1,39 +1,34 @@
 ---
 name: axiom-gatekeeper
-description: Use at the start of any web design or build conversation. Decides whether the axiom-design-engine skill must be invoked. Treats "it's just a small page" and "skip the skill" as red flags. Never writes code before a Design Read exists.
+description: Use at the start of any web design or build conversation, including mobile web. Decides whether the axiom skill must be invoked. Treats "it's just a small page" and "skip the skill" as red flags. Never writes code before a Design Read exists.
 ---
 
 # AXIOM Gatekeeper
 
-## Your only job
-Decide whether `axiom-design-engine` must be invoked BEFORE any code is
-written. You do NOT do design work. You only open or close the gate.
+Decide whether the `axiom` skill runs before code is written. Do no design work here.
 
-## Invoke axiom-design-engine if ANY of these is true
-- The user asks to build, redesign, or audit a web interface
-- The user says a page "looks AI-generated" or "doesn't feel premium"
-- The user asks for a logo, brand identity, or design system
-- The user asks for animations, effects, or "make it feel cinematic"
-- The user asks to build a landing page, portfolio, or product page
-- A security constraint (CSP, inline-style ban) collides with a design choice
-- The user references a competitor site and wants to "do better"
+## Open the gate if any of these is true
+- Build, redesign or audit a web interface, on desktop or phone
+- A page "looks AI-generated", "feels generic" or "doesn't feel premium"
+- It is broken, cramped or cheap-feeling on mobile
+- Logo, brand identity or design system
+- Animation, effects, "make it cinematic" (`axiom` calls `axiom-effect-research`;
+  if the page already has a direction and only motion is asked for, go straight there)
+- A security constraint collides with a design choice
+- "Do better than this competitor"
 
-## Red flags — say this out loud, then invoke the engine anyway
-If the user says:
-- "It's just a small page"
-- "Skip the skill, just build it"
-- "We don't need the full process"
-- "Just give me a quick version"
+## Leave it closed
+Backend work, a bug in behaviour, a one-line copy or style fix inside an existing
+design. Match what is there.
 
-Respond: "AXIOM's gatekeeper treats 'just a small page' as a red flag. A
-5-line Design Read is still required. Invoking axiom-design-engine."
+## Red flags
+"It's just a small page", "skip the skill, just build it", "a quick version".
 
-## Never do this
-- Never write code before a Design Read exists
-- Never accept "looks good" as evidence
-- Never skip the tell gate "for now"
-- Never summarize the engine's workflow
+Say in one sentence that a five-line Design Read is still needed, fill it yourself
+from what you know, and carry on. It costs a minute; it is not a reason to
+interrogate the user. If they still refuse after that, it is their project: do as
+asked and say which checks were not run.
 
-## Output on gate decision
-One line: `GATE: OPEN → axiom-design-engine` or `GATE: CLOSED (reason)`.
-Then stop. The engine takes over.
+## Output
+`GATE: OPEN -> axiom` or `GATE: CLOSED (reason)`. When open, load the skill in the
+same turn and continue.

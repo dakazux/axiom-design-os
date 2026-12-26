@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Collapse</title>
+<!-- COLLAPSE. The opening headline becomes the page's bar, tied to the thumb.
+     The header is sticky with a negative top, so only its last 60px stay. The title is scaled, never re-laid out.
+     Take the mechanics, not the look: the styling here is deliberately plain. -->
+<style>
+  :root { --tall: 72svh; --bar: 60px; --ink: #f3efe4; }
+  body { margin: 0; font: 18px/1.55 ui-serif, serif; background: #f0f2ee; color: #1a211c; }
+  header { position: sticky; top: calc(var(--bar) - var(--tall)); height: var(--tall); z-index: 1; overflow: hidden; background: #1f3a30; color: var(--ink); }
+  .art { position: absolute; inset: 0; background: repeating-radial-gradient(circle at 78% 20%, #2f5647 0 18px, #1f3a30 18px 40px); }
+  h1 { position: absolute; left: 20px; bottom: 14px; margin: 0; font-size: clamp(52px, 17vw, 132px); line-height: 0.92; font-weight: 500; letter-spacing: -0.03em; transform-origin: 0 100%; }
+  main { max-width: 34em; padding: 32px 20px 60svh; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      h1, .art { animation: linear both; animation-timeline: scroll(root); animation-range: 0 calc(var(--tall) - var(--bar)); }
+      h1 { animation-name: shrink; } .art { animation-name: sink; }
+      @keyframes shrink { to { transform: scale(var(--small, 0.4)); } }
+      @keyframes sink { to { transform: translateY(34%); opacity: 0; } }
+    }
+  }
+  /* Fallback: a sticky bar that would only show the headline's feet is worse than none. */
+  @supports not (animation-timeline: scroll()) { header { position: relative; top: 0; } }
+  @media (prefers-reduced-motion: reduce) { header { position: relative; top: 0; } }
+</style>
+<header><div class="art"></div><h1>Moss</h1></header>
+<main><p>Scroll. The word shrinks into the bar at exactly the speed of your thumb, and grows back when you return.</p><p>Nothing here runs on a clock, so stopping halfway looks as deliberate as either end.</p><p>Keep the title to one line. Two lines need a second, short title that takes over in the bar.</p></main>

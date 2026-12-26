@@ -2,4 +2,5 @@
 
 ## Claude-only notes
 - Skills live in `.claude/skills/` as mirrors of `.agents/skills/`.
-- Use `/axiom-design-engine` to invoke the engine.
+- `.agents/skills/` is the source; run `npm run sync` after editing it.
+- Use `/axiom` to invoke the engine.

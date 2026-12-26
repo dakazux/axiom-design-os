@@ -6,12 +6,18 @@
 - Tell Score >30 = hard block; 15–30 = refactor; <15 = pass.
 - OWASP 2025 A01–A10 table: no empty cells.
 - One signature motion per page.
+- Phone first: built at 390px, Mobile Audit without failures.
+- This repository is public: no names, e-mails, local paths or client data.
 
 ## Procedures
-- `.agents/skills/axiom/` — main engine
+- `.agents/skills/axiom/` — main engine (`scripts/gate.mjs` runs every check)
 - `.agents/skills/axiom-gatekeeper/` — gate decision
 - `.agents/skills/axiom-effect-research/` — motion spec and audit
 
 ## Definition of done
-Tell Score <15, craft-floor checklist complete, motion audit clean,
-OWASP table filled, and a memory record written.
+Tell Score <15, craft-floor checklist complete, mobile and motion audits clean,
+one critique round on real screenshots, OWASP table filled, and a memory record
+written.
+
+## Working on this repository
+Edit `.agents/skills/` only, then `npm run sync` and `npm test`.

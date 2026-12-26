@@ -1,0 +1,112 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+const A = resolve(".agents/skills/axiom/scripts"), M = resolve(".agents/skills/axiom-effect-research/scripts");
+const tmp = mkdtempSync(join(tmpdir(), "axiom-"));
+const node = (script, ...args) => new Promise(done => execFile(process.execPath, [script, ...args], { cwd: tmp }, (error, stdout, stderr) => done({ code: error?.code ?? 0, out: stdout + stderr })));
+let n = 0;
+const page = (css, body, head = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">') => {
+  const file = join(tmp, `p${n++}.html`);
+  writeFileSync(file, `<!doctype html><html lang="en"><meta charset="utf-8">${head}<style>${css}</style><body>${body}`);
+  return file;
+};
+const tells = async file => { const r = await node(join(A, "tell-score.mjs"), file, "--json"); const d = JSON.parse(r.out); return { ...d, code: r.code, ids: d.hits.map(h => h.id) }; };
+const mobile = async file => { const r = await node(join(A, "mobile-audit.mjs"), file, "--json"); return { code: r.code, ids: JSON.parse(r.out).issues.map(i => i.id) }; };
+const run = (name, fn) => test(name, { concurrency: true }, fn);
+const bad = resolve("examples/bad.html");
+
+run("textbook slop is hard blocked", async () => {
+  const r = await tells(bad);
+  assert.equal(r.code, 31);
+  for (const id of ["violet-gradient", "gradient-text", "card-trio", "glow-cta", "vague-headline"]) assert.ok(r.ids.includes(id), id);
+});
+
+run("unused craft CSS does not buy a better score", async () => {
+  const file = join(tmp, "gamed.html");
+  writeFileSync(file, readFileSync(bad, "utf8").replace("</style>", ":root{--radius-sm:4px}h2{letter-spacing:-0.02em}@media (prefers-reduced-motion: reduce){}</style>").replace("<body>", '<body><i aria-live="polite"></i>'));
+  assert.equal((await tells(file)).score, (await tells(bad)).score);
+});
+
+run("external stylesheets are seen, with and without a browser", async () => {
+  const [, css] = readFileSync(bad, "utf8").match(/<style>([\s\S]*)<\/style>/);
+  writeFileSync(join(tmp, "app.css"), css);
+  const file = join(tmp, "external.html");
+  writeFileSync(file, readFileSync(bad, "utf8").replace(/<style>[\s\S]*<\/style>/, '<link rel="stylesheet" href="app.css">'));
+  assert.equal((await tells(file)).code, 31);
+  assert.equal((await node(join(A, "tell-score.mjs"), file, "--static")).code, 31);
+});
+
+run("static mode never passes a page", async () => {
+  const r = await node(join(A, "tell-score.mjs"), page("body{font-family:Georgia}", "<h1>Bread on Tuesdays</h1>"), "--static");
+  assert.equal(r.code, 3);
+});
+
+run("a plain, specific page is left alone", async () => {
+  const r = await tells(page("body{background:#c8d3cf;color:#12201c;font:18px/1.5 Georgia}h1{font:700 64px/1 Rockwell,serif}img{width:40px}", "<main><h1>Bread on Tuesdays and Fridays</h1><p>We bake 140 loaves. When they are gone we close.</p><ul><li>Rye, 3 days old, 6.20</li><li>White tin, 4.80</li><li>Seeded, not on Friday, 5.60</li></ul><a href='#x'>Reserve a loaf</a></main>"));
+  assert.deepEqual(r.ids, []);
+});
+
+run("second-wave tells are caught too", async () => {
+  const cream = await tells(page("body{background:#faf6ef;color:#222;font-family:Georgia}a{display:inline-block;padding:14px 20px;background:#c2623f;color:#fff}h1{font-family:Fraunces,serif}", "<h1>Slow mornings</h1><a href='#'>Visit us</a>"));
+  assert.ok(cream.ids.includes("cream-terracotta") && cream.ids.includes("stock-serif"));
+  const neon = await tells(page("body{background:#0a0a0b;color:#eee}a{color:#4ade80;padding:10px;box-shadow:0 0 40px #4ade80}", "<h1>Logs</h1><a href='#'>Open</a>"));
+  assert.ok(neon.ids.includes("neon-dark"));
+  const copy = await tells(page("", "<h1>Kargo takibi</h1><p>No spreadsheets. No meetings. Just shipping.</p>"));
+  assert.ok(copy.ids.includes("staccato-copy"));
+  const turkish = await tells(page("", "<h1>İşinizi dönüştürün</h1>"));
+  assert.ok(turkish.ids.includes("vague-headline"));
+  const reveal = await tells(page("section{opacity:0;transform:translateY(24px);height:300px}", "<h1>x</h1>" + "<section>a</section>".repeat(5)));
+  assert.ok(reveal.ids.includes("uniform-reveal"));
+});
+
+run("waivers need a reason and stay visible", async () => {
+  assert.equal((await node(join(A, "tell-score.mjs"), bad, "--waive", "glass")).code, 2);
+  const r = await node(join(A, "tell-score.mjs"), bad, "--waive", "glass:client brand film");
+  assert.match(r.out, /waived.*client brand film/);
+});
+
+run("mobile audit finds what breaks in a hand", async () => {
+  const r = await mobile(page("body{margin:0}.w{width:700px}.t a{display:inline-block;width:16px;height:16px}input{font-size:14px}.f{position:fixed;bottom:0;left:0;right:0;height:50px}.g{color:#999;background:#fff}.v{height:100vh}.h:hover{color:red}",
+    "<div class=w>wide</div><div class=t><a href=#>a</a><a href=#>b</a></div><input name=email><div class=f>bar</div><p class=g>faint</p><div class=v></div><a class=h href=#>hover</a>", '<meta name="viewport" content="width=device-width, user-scalable=no">'));
+  assert.equal(r.code, 1);
+  for (const id of ["zoom-blocked", "horizontal-overflow", "target-under-24px", "ios-focus-zoom", "field-without-label", "safe-area", "contrast", "100vh", "sticky-hover", "wrong-keyboard"]) assert.ok(r.ids.includes(id), `${id} not in ${r.ids}`);
+});
+
+run("motion audit fails layout animation, ignored reduced motion and script-only text", async () => {
+  const file = page("@keyframes a{to{width:300px;transform:translateX(9px)}}.a{animation:a 900ms infinite;width:100px;height:40px}.h{opacity:0}", "<div class=a></div><p class=h>only with script</p>");
+  const r = await node(join(M, "motion-audit.mjs"), "--url", file);
+  assert.equal(r.code, 1);
+  for (const id of ["layout-animation", "reduced-motion", "hidden-without-js", "infinite-loop"]) assert.ok(r.out.includes(id), id);
+});
+
+run("motion audit compares the spec with the browser", async () => {
+  const file = page("button{height:50px;transition:transform 600ms ease-out}button.on{transform:scale(2)}@media (prefers-reduced-motion:reduce){button{transition:none}}", "<button onclick=\"this.classList.toggle('on')\">go</button>");
+  const effect = { name: "grow", signature: true, selector: "button", trigger: "click", durationMs: 600, easing: "ease-out", interrupt: "reverse", exit: "reverse", reducedMotion: "instant", stagger: "none", touch: "tap" };
+  const check = async (name, change) => { const path = join(tmp, name); writeFileSync(path, JSON.stringify({ effects: [{ ...effect, ...change }] })); return node(join(M, "motion-audit.mjs"), file, "--spec", path); };
+  const [good, slow, none] = await Promise.all([check("a.json", {}), check("b.json", { durationMs: 200 }), check("c.json", { signature: false, touch: undefined })]);
+  assert.doesNotMatch(good.out, /spec-/);
+  assert.match(slow.out, /spec-drift.*200ms, browser 600ms/);
+  assert.match(none.out, /signature-count/); assert.match(none.out, /spec-incomplete/);
+});
+
+run("deals are repeatable by seed, never share a card, and avoid recent ones", async () => {
+  const deal = async (...a) => JSON.parse((await node(join(A, "deal.mjs"), "--json", ...a)).out);
+  for (const register of ["cinematic", "editorial", "instrumental", "minimal"]) {
+    const [a, b] = [await deal("--register", register, "--seed", "42"), await deal("--register", register, "--seed", "42")];
+    assert.deepEqual(a, b);
+    const cards = a.hands.flatMap(h => Object.entries(h).map(([k, v]) => `${k}:${v.id}`));
+    assert.equal(new Set(cards).size, 18, register);
+  }
+  const compositions = d => d.hands.map(h => h.composition.id);
+  const first = await deal("--register", "cinematic"), second = await deal("--register", "cinematic");
+  assert.equal(new Set([...compositions(first), ...compositions(second)]).size, 6);
+});
+
+test("deck only names recipes that exist", () => {
+  const files = readdirSync(resolve(M, "../effects"));
+  for (const [, file] of readFileSync(join(A, "deal.mjs"), "utf8").matchAll(/effects\/([\w-]+\.html)/g)) assert.ok(files.includes(file), file);
+});

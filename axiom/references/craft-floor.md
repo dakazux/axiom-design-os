@@ -8,12 +8,13 @@ first scan drops to `partial` and the missing item is named explicitly.
 - [ ] `<label for="id">` — clicking the label focuses the input
 - [ ] Every input is inside a `<form>`; Enter submits
 - [ ] Input `type` is correct (`email`, `password`, `search`, `tel`, `number`, `url`)
-- [ ] `spellcheck="false"` and `autocomplete="off"` where appropriate
+- [ ] `autocomplete` names the field (`email`, `one-time-code`); never off to block password managers
+- [ ] `spellcheck="false"` on codes, names and emails
 - [ ] `required` on mandatory fields
 - [ ] Input prefix/suffix icons sit inside the input (absolute)
 - [ ] Toggles apply instantly
-- [ ] Buttons disable after submit
-- [ ] `user-select: none` on interactive elements
+- [ ] A submitted form cannot be sent twice, and the button says what it is doing
+- [ ] `user-select: none` on buttons and drag handles, never on text
 - [ ] `pointer-events: none` on decorative elements
 - [ ] No dead zones in lists — extend padding, not gaps
 - [ ] `::selection` styled with brand accent
@@ -56,8 +57,25 @@ first scan drops to `partial` and the missing item is named explicitly.
 - [ ] UI components and focus indicators ≥3:1
 - [ ] Never rely on color alone
 
+## Mobile
+Everything in `mobile.md` is part of this floor. `mobile-audit.mjs` measures most of it.
+
+## Consequences
+- [ ] Reversible actions happen at once and offer undo
+- [ ] Paying, sending, booking: the exact outcome is shown before, a receipt after
+- [ ] Deleting names what is lost
+- [ ] Empty, loading, partial and error states exist (`states.md`)
+- [ ] Nothing from the "Never" list in `states.md`
+
+## Weight
+Data costs people money and the grid energy. `craft-audit.mjs` measures it.
+- [ ] Page under 1MB on a phone; over 2MB fails
+- [ ] Fonts under 120KB, images AVIF or WebP at the size shown
+- [ ] At most 3 other hosts; every third-party script has an owner and a reason
+- [ ] No autoplay video as wallpaper
+
 ## Performance floor
-- [ ] Total JS ≤250KB gzipped on marketing pages
+- [ ] Total JS ≤170KB gzipped on marketing pages
 - [ ] LCP ≤2.5s on 4G mobile
 - [ ] CLS ≤0.1; INP ≤200ms
 - [ ] Motion uses `transform` / `opacity`, never layout properties.
