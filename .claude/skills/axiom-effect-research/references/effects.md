@@ -26,6 +26,12 @@ Name a physical behaviour in the subject and list its phases (cloth: lift, lag,
 settle). Map the phases to scroll position or drag distance. Build it grey first.
 If grey boxes are not satisfying to move, colour will not save it.
 
+## Two traps on touch
+- With `touch-action: pan-y` the browser may take over a drag and send
+  `pointercancel`. That is not a release: restore the value the drag started from.
+- A control in the scroll path must not change when a thumb passes over it. Wait
+  for 6px of movement along its own axis before following.
+
 ## Known limits
 - Scroll-driven recipes need iOS 26. Older phones get the still version.
 - `relief.html` blurs its height map with canvas `filter`; where that is missing

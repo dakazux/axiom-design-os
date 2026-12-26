@@ -49,14 +49,34 @@ function record() {
   requestAnimationFrame(tick);
 }
 
+/** Scrolls like a person and returns how far the page really went. */
 async function scrollThrough(page, touch) {
-  const cdp = await page.context().newCDPSession(page);
-  const { height, view } = await page.evaluate(() => ({ height: document.documentElement.scrollHeight, view: innerHeight }));
+  const { height, view, width } = await page.evaluate(() => ({ height: document.documentElement.scrollHeight, view: innerHeight, width: innerWidth }));
   const distance = Math.min(height - view, 6000);
+  const position = () => page.evaluate(() => scrollY);
+  const start = await position(), began = Date.now();
   await page.evaluate(() => { window.__axiom.scrolling = true; });
-  if (distance > 0) await cdp.send("Input.synthesizeScrollGesture", { x: 180, y: Math.round(view * 0.7), yDistance: -distance, speed: 1400, gestureSourceType: touch ? "touch" : "mouse" }).catch(() => {});
-  else await page.waitForTimeout(800);
+  if (distance <= 0) await page.waitForTimeout(800);
+  else if (touch) {
+    // Synthesised touch scroll gestures move nothing in some Chromium builds, so
+    // send the finger itself. The left edge avoids carousels and drag handles.
+    const cdp = await page.context().newCDPSession(page);
+    const finger = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: 12, y }] });
+    const from = view * 0.85, reach = view * 0.7, steps = 16;
+    for (let swipe = 0; swipe < Math.min(8, Math.ceil(distance / reach)); swipe++) {
+      await finger("touchStart", from);
+      for (let i = 1; i <= steps; i++) { await finger("touchMove", from - reach * i / steps); await page.waitForTimeout(12); }
+      await finger("touchEnd");
+      await page.waitForTimeout(120);
+    }
+  } else {
+    await page.mouse.move(width / 2, view / 2);
+    for (let done = 0; done < distance; done += 120) { await page.mouse.wheel(0, 120); await page.waitForTimeout(24); }
+  }
+  if (Date.now() - began < 700) await page.waitForTimeout(700 - (Date.now() - began));
+  const moved = Math.abs(await position() - start);
   await page.evaluate(() => { window.__axiom.scrolling = false; });
+  return { moved, scrollable: distance > 40 };
 }
 
 const fpsOf = frames => {
@@ -109,12 +129,14 @@ try {
     if (name === "mobile" && throttle > 1) await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: throttle });
     await open(page, url);
     await page.waitForTimeout(500);
-    await scrollThrough(page, name === "mobile");
+    const travel = await scrollThrough(page, name === "mobile");
     const { frames, seen, webgl } = await page.evaluate(() => ({ webgl: window.__axiom.webgl, frames: window.__axiom.frames, seen: [...window.__axiom.seen.values()] }));
     const fps = fpsOf(frames);
-    report.profiles[name] = { fps, animations: seen };
-    if (fps && fps.average < 50) {
+    report.profiles[name] = { fps, travel: travel.moved, animations: seen };
+    if (travel.scrollable && travel.moved < 40) add("fail", "scroll-blocked", `${name}: swiping did not move the page, so nothing was measured; something may be trapping scroll`);
+    else if (fps && fps.average < 50) {
       if (webgl && report.softwareGl) add("warn", "fps-unmeasurable", `${name}: ${fps.average} fps, but WebGL has no GPU here; measure on a real device`);
+      else if (report.softwareGl && fps.average >= 35) add("warn", "fps-no-gpu", `${name}: ${fps.average} fps drawn by the CPU alone; below the 50 floor here, confirm on a phone`);
       else if (report.baseline?.average >= 55) add("fail", "fps", `${name}: ${fps.average} fps while scrolling (p95 ${fps.p95ms}ms), floor is 50`);
       else add("warn", "fps-unmeasurable", `this machine only reaches ${report.baseline?.average} fps on a blank page; measure on a real device`);
     }
@@ -191,8 +213,9 @@ try {
 if (args.out) writeFileSync(args.out, JSON.stringify(report, null, 2));
 const failed = issues.filter(i => i.level === "fail");
 const show = p => p ? `${p.average} fps, p95 ${p.p95ms}ms` : "not measured";
+const went = p => p?.travel ? ` over ${Math.round(p.travel)}px` : " (page does not scroll)";
 console.log(`Motion Audit: ${failed.length ? "FAIL" : "PASS"}  (${failed.length} failures, ${issues.length - failed.length} warnings)`);
-console.log(`  mobile ${show(report.profiles.mobile?.fps)} (CPU ${throttle}x slower) | desktop ${show(report.profiles.desktop?.fps)} | blank page ${show(report.baseline)}`);
+console.log(`  mobile ${show(report.profiles.mobile?.fps)}${went(report.profiles.mobile)} (CPU ${throttle}x slower) | desktop ${show(report.profiles.desktop?.fps)}${went(report.profiles.desktop)} | blank page ${show(report.baseline)}`);
 for (const i of issues) console.log(`  ${i.level.toUpperCase()}  ${i.id}: ${i.detail}`);
 if (!spec) console.log("  No --spec given, so nothing was compared with the design intent.");
 process.exitCode = failed.length ? 1 : 0;

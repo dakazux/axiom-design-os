@@ -62,7 +62,10 @@ function readLayout() {
     const s = getComputedStyle(el);
     return el.clientWidth > 0 && s.overflowX !== "visible" && s.overflowX !== "auto" && s.overflowX !== "scroll" && el.scrollWidth > el.clientWidth + 2;
   });
-  return { over: document.documentElement.scrollWidth - document.documentElement.clientWidth, clipped: clipped.slice(0, 2).map(el => el.textContent.trim().slice(0, 28)) };
+  const limit = document.documentElement.clientWidth;
+  const contained = el => { for (let p = el; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== "visible" || (p !== el && p.tagName === "svg")) return true; return false; };
+  const culprit = [...document.body.querySelectorAll("*")].filter(el => { const r = el.getBoundingClientRect(); return (r.right > limit + 1 || r.left < -1) && r.width > 0 && getComputedStyle(el).position !== "fixed" && !contained(el); }).at(-1);
+  return { culprit: culprit ? `"${culprit.textContent.trim().slice(0, 30)}"` : "a fixed or clipped part", over: document.documentElement.scrollWidth - document.documentElement.clientWidth, clipped: clipped.slice(0, 2).map(el => el.textContent.trim().slice(0, 28)) };
 }
 
 const browser = await requirePlaywright().launch();
@@ -113,7 +116,7 @@ try {
     const before = await page.evaluate(readLayout);
     await page.evaluate(() => { document.documentElement.dir = "rtl"; });
     const rtl = await page.evaluate(readLayout);
-    if (before.over <= 1 && rtl.over > 1) found.push(["warn", "language", "rtl-overflow", `${rtl.over}px too wide when mirrored; use logical properties`]);
+    if (before.over <= 1 && rtl.over > 1) found.push(["warn", "language", "rtl-overflow", `too wide when mirrored, at ${rtl.culprit}; use logical properties`]);
     await page.evaluate(() => {
       document.documentElement.dir = "ltr";
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), nodes = [];
@@ -121,7 +124,7 @@ try {
       for (const n of nodes) n.data = n.data.replace(/(\p{L}{3,})/gu, w => w + w.slice(-Math.ceil(w.length * 0.35)));
     });
     const long = await page.evaluate(readLayout);
-    if (before.over <= 1 && long.over > 1) found.push(["warn", "language", "long-text-overflow", `${long.over}px too wide when words are 35% longer`]);
+    if (before.over <= 1 && long.over > 1) found.push(["warn", "language", "long-text-overflow", `too wide when words are 35% longer, at ${long.culprit}`]);
     const cut = long.clipped.filter(t => !before.clipped.includes(t));
     if (cut.length) found.push(["warn", "language", "long-text-clipped", cut.join(" | ")]);
     return { found, stats: `${kb(total)} total, ${kb(sum(js))} script, ${kb(sum(fonts))} fonts, ${loaded.length} requests, CLS ${cls.toFixed(2)}` };

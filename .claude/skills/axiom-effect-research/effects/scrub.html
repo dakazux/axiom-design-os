@@ -17,7 +17,7 @@
 <script>
   const FRAMES = 36, canvas = document.querySelector("canvas"), g = canvas.getContext("2d");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  let position = 0, speed = 0, held = false, last = 0, time = 0, shown = -1, loop = 0;
+  let position = 0, speed = 0, held = false, locked = false, origin = 0, startX = 0, startY = 0, last = 0, time = 0, shown = -1, loop = 0;
   const fit = () => { const n = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2)); if (canvas.width !== n) { canvas.width = canvas.height = n; shown = -1; } paint(); };
   // Stand-in artwork: a turned jar with a painted band.
   const radius = t => 0.17 + 0.15 * Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 0.8 - (t < 0.14 ? 0.03 : 0);
@@ -48,14 +48,22 @@
     loop = held || Math.abs(speed) > 0.02 ? requestAnimationFrame(glide) : 0;
   }
   const perPixel = () => FRAMES / canvas.clientWidth * 0.8;
-  canvas.addEventListener("pointerdown", e => { held = true; speed = 0; last = e.clientX; time = e.timeStamp; canvas.setPointerCapture(e.pointerId); loop ||= requestAnimationFrame(glide); });
+  canvas.addEventListener("pointerdown", e => { held = true; speed = 0; origin = position; startX = e.clientX; startY = e.clientY; locked = false; last = e.clientX; time = e.timeStamp; canvas.setPointerCapture(e.pointerId); loop ||= requestAnimationFrame(glide); });
   canvas.addEventListener("pointermove", e => {
     if (!held) return;
+    // Wait until the thumb has chosen sideways, or scrolling past would turn it.
+    if (!locked) {
+      const dx = Math.abs(e.clientX - startX), dy = Math.abs(e.clientY - startY);
+      if (dx < 6 || dx < dy) return;
+      locked = true; last = e.clientX; time = e.timeStamp; return;
+    }
     const moved = (e.clientX - last) * perPixel();
     position += moved; speed = 0.6 * moved / Math.max(1, e.timeStamp - time) * 16.7 + 0.4 * speed; last = e.clientX; time = e.timeStamp;
   });
   const release = e => { held = false; if (calm.matches || e.timeStamp - time > 80) speed = 0; };
-  canvas.addEventListener("pointerup", release); canvas.addEventListener("pointercancel", release);
+  canvas.addEventListener("pointerup", release); 
+  // The browser took the gesture for scrolling: put the value back.
+  canvas.addEventListener("pointercancel", () => { held = false; speed = 0; position = origin; });
   canvas.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); position += d; paint(); } });
   new ResizeObserver(fit).observe(canvas); fit();
 </script>

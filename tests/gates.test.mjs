@@ -110,3 +110,24 @@ test("deck only names recipes that exist", () => {
   const files = readdirSync(resolve(M, "../effects"));
   for (const [, file] of readFileSync(join(A, "deal.mjs"), "utf8").matchAll(/effects\/([\w-]+\.html)/g)) assert.ok(files.includes(file), file);
 });
+
+run("motion audit really scrolls the phone, and says so when it cannot", async () => {
+  const report = async file => { const out = join(tmp, `m${n++}.json`); await node(join(M, "motion-audit.mjs"), file, "--out", out); return JSON.parse(readFileSync(out, "utf8")); };
+  const [free, trapped] = await Promise.all([report(page("body{height:5000px}", "<h1>a</h1>")), report(page("body{height:5000px;touch-action:none}", "<h1>a</h1>"))]);
+  assert.ok(free.profiles.mobile.travel > 1000 && free.profiles.desktop.travel > 1000, JSON.stringify(free.profiles));
+  assert.ok(trapped.issues.some(i => i.id === "scroll-blocked"));
+});
+
+run("text over text blocks, a cut word warns, tight headlines do neither", async () => {
+  const over = await mobile(page("h1{font-size:60px;margin:0}p{margin-top:-50px}", "<h1>Kaçta</h1><p>Hazır olunca</p>"));
+  assert.ok(over.ids.includes("text-overlap"));
+  const cut = await mobile(page("div{width:120px;overflow:hidden;white-space:nowrap}", "<div><span>Bisikletin etiketi burada</span></div>"));
+  assert.ok(cut.ids.includes("text-cut"));
+  const fine = await mobile(page("h1{font-size:72px;line-height:.86;margin:0}p{margin:4px 0}", "<h1>Ne bozuldu şimdi</h1><p>Satıra dokun</p>"));
+  assert.deepEqual(fine.ids.filter(i => i.startsWith("text-")), []);
+});
+
+run("text hidden by a scrolling window is not a collision", async () => {
+  const r = await mobile(page(".w{overflow:hidden;height:60px}.w p{margin:0;transform:translateY(-50px)}h1{font-size:40px;margin:0}", "<h1>Saatini seç</h1><div class=w><p>İş fişi</p></div>"));
+  assert.ok(!r.ids.includes("text-overlap"));
+});

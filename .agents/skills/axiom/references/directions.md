@@ -29,6 +29,15 @@ Write this sheet before code, at most a screen long:
 Test: replace the subject's name with a competitor's. If the sheet still works,
 it is not a direction yet.
 
+## The made thing
+A strong page has one element that visibly took longer than the rest: an illustration
+that reacts, a true diagram, a working tool. Decide what it is, and that using it moves
+the visitor toward the goal. Give it about half your effort. The rest of the page may be
+plain, but it must be finished: every state, every edge, the confirmation too.
+
+If the dealt idea and the visitor's task pull apart, the task wins. An original control
+that is slower than a list is a poster, not an interface.
+
 ## Type search
 1. Turn the type card into 3 physical properties (width, contrast, terminals).
 2. List 6 candidates. Cross out the first 3; they came from habit.

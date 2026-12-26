@@ -37,6 +37,10 @@ These are starting values. Small x-height wants less, light text on dark more.
 ## Loading
 - WOFF2, self-hosted, subset to the languages used. Two families, 120KB.
 - Variable font from three weights up, or if an axis moves. Otherwise static files.
+- `latin` files from font packages often lack `ğ ş İ ₺`; those sit in `latin-ext`.
+  Load both, or build one subset. The audit names a borrowed font.
+- `<link rel="preload" as="font">` needs `crossorigin` and does not work on `file://`;
+  test through a local server.
 - Text: `font-display: swap` plus a fallback with `size-adjust` so nothing jumps.
   Display: `optional` + `preload` if zero shift matters more than first-visit looks.
 

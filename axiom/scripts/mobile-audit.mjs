@@ -29,6 +29,45 @@ function overflow() {
   return `${over}px wider than the ${limit}px screen${el ? `, from <${el.tagName.toLowerCase()} class="${el.getAttribute("class") ?? ""}">` : ""}`;
 }
 
+// Text drawn over other text, or cut by a box. Runs at several sizes.
+function collisions() {
+  const items = [];
+  for (const el of document.body.querySelectorAll("*")) {
+    if (el.closest("svg, script, style, noscript, [aria-hidden=true], [inert], select") || ![...el.childNodes].some(n => n.nodeType === 3 && n.data.trim())) continue;
+    const s = getComputedStyle(el);
+    if (s.visibility === "hidden" || s.clipPath !== "none") continue;
+    let faint = false, floating = false, cut = null;
+    const windows = []; // boxes that hide whatever leaves them
+    for (let p = el; p && p !== document.body; p = p.parentElement) {
+      const q = getComputedStyle(p);
+      if (+q.opacity < 0.2) faint = true;
+      if (["fixed", "sticky"].includes(q.position)) floating = true;
+      if (q.clipPath !== "none") faint = true;
+      if (p !== el && ["hidden", "clip"].includes(q.overflowY)) windows.push(p.getBoundingClientRect());
+      if (!cut && p !== el && ["hidden", "clip"].includes(q.overflowX) && p.getBoundingClientRect().width > 40) cut = p.getBoundingClientRect();
+    }
+    if (faint || floating) continue;
+    const range = document.createRange(); range.selectNodeContents(el);
+    const size = parseFloat(s.fontSize);
+    // Letters fill less than the line box, so shrink each line before comparing.
+    const lines = [...range.getClientRects()].filter(r => r.width > 6 && r.height > 6).map(r => ({ l: r.left, r: r.right, t: r.top + r.height / 2 - size * 0.32, b: r.top + r.height / 2 + size * 0.32 }));
+    if (!lines.length) continue;
+    const label = `"${el.textContent.trim().replace(/\s+/g, " ").slice(0, 26)}"`;
+    if (lines[0].r < 0 || lines[0].l > innerWidth) continue;
+    const seen = lines.map(l => windows.reduce((a, w) => ({ l: Math.max(a.l, w.left), r: Math.min(a.r, w.right), t: Math.max(a.t, w.top), b: Math.min(a.b, w.bottom) }), l)).filter(l => l.r - l.l > 2 && l.b - l.t > 2);
+    items.push({ el, seen, label, cut: cut && cut.width > 1 && cut.height > 1 && lines.some(l => (l.r > cut.right + 3 && l.l < cut.right) || (l.l < cut.left - 3 && l.r > cut.left) || (l.b > cut.bottom + 3 && l.t < cut.bottom)) });
+  }
+  const over = [];
+  items.forEach((a, i) => items.slice(i + 1).forEach(b => {
+    if (over.length > 3 || a.el.contains(b.el) || b.el.contains(a.el)) return;
+    for (const p of a.seen) for (const q of b.seen) {
+      const w = Math.min(p.r, q.r) - Math.max(p.l, q.l), h = Math.min(p.b, q.b) - Math.max(p.t, q.t);
+      if (w > 4 && h > 3 && w * h > 0.12 * Math.min((p.r - p.l) * (p.b - p.t), (q.r - q.l) * (q.b - q.t))) { over.push(`${a.label} and ${b.label}`); return; }
+    }
+  }));
+  return { over: [...new Set(over)], cut: items.filter(i => i.cut).map(i => i.label) };
+}
+
 function inspect() {
   const out = [];
   const add = (level, id, detail) => out.push({ level, id, detail: detail.replace(/\s+/g, " ").slice(0, 180) });
@@ -130,6 +169,11 @@ const browser = await requirePlaywright().launch();
 const shots = args.shots;
 if (shots) mkdirSync(shots, { recursive: true });
 const saved = [];
+const crash = async (page, where) => {
+  const { over, cut } = await page.evaluate(collisions);
+  if (over.length && !issues.some(i => i.id === "text-overlap")) add("fail", "text-overlap", `${where}: ${over.slice(0, 2).join("; ")}`);
+  if (cut.length && !issues.some(i => i.id === "text-cut")) add("warn", "text-cut", `${where}: ${cut.slice(0, 3).join(", ")}; fine only if the crop is meant`);
+};
 const shoot = async (page, name, options = {}) => {
   if (!shots) return;
   const path = join(shots, `${name}.png`);
@@ -142,22 +186,40 @@ try {
   await shoot(phone, "mobile-first-screen");
   await walk(phone);
   issues.push(...await phone.evaluate(inspect));
-  await shoot(phone, "mobile-full", { fullPage: true });
+  await crash(phone, "phone");
+  if (shots) {
+    // What a visitor meets while scrolling. Effects are true here, unlike in the
+    // full-page picture, where scroll-driven parts are frozen and fixed bars hidden.
+    const screens = await phone.evaluate(() => Math.ceil(document.documentElement.scrollHeight / innerHeight));
+    for (let i = 1; i < Math.min(screens, 6); i++) {
+      await phone.evaluate(async n => { scrollTo({ top: innerHeight * 0.9 * n, behavior: "instant" }); await new Promise(done => setTimeout(done, 250)); }, i);
+      await shoot(phone, `mobile-screen-${i + 1}`);
+    }
+    await phone.evaluate(() => { scrollTo({ top: 0, behavior: "instant" }); for (const el of document.body.querySelectorAll("*")) if (getComputedStyle(el).position === "fixed") el.dataset.axiomHidden = el.style.visibility || " "; });
+    const hide = await phone.addStyleTag({ content: "[data-axiom-hidden]{visibility:hidden!important}" });
+    await shoot(phone, "mobile-full", { fullPage: true });
+    await hide.evaluate(node => node.remove());
+  }
   for (const width of [320, 360, 430]) {
     await phone.setViewportSize({ width, height: 780 });
     const wide = await phone.evaluate(overflow);
     if (wide) { add("fail", "horizontal-overflow", wide); break; }
+    if (width === 320) await crash(phone, "320px phone");
   }
   await phone.setViewportSize({ width: 844, height: 390 });
   const wide = await phone.evaluate(overflow);
   if (wide) add("fail", "landscape-overflow", wide);
   await phone.evaluate(() => scrollTo(0, 0));
   await shoot(phone, "mobile-landscape");
-  if (shots) {
+  {
     const desk = await browser.newPage(DESKTOP);
     await open(desk, url);
     await shoot(desk, "desktop-first-screen");
     await walk(desk);
+    await crash(desk, "desktop");
+    await desk.setViewportSize({ width: 820, height: 1100 });
+    await crash(desk, "820px tablet");
+    await desk.setViewportSize(DESKTOP.viewport);
     await shoot(desk, "desktop-full", { fullPage: true });
   }
 } finally {

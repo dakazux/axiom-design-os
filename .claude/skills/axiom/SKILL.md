@@ -30,13 +30,16 @@ direction and the second with measurements plus your own eyes on screenshots.
    `references/craft-floor.md`, `references/states.md`). Real copy from the start.
 6. **Motion.** Use the `axiom-effect-research` skill. One signature, driven by the
    thumb on phones. Start from its tested recipes.
-7. **Gate.** `node $AXIOM/scripts/gate.mjs <file|url> --spec motion-spec.json --tokens tokens.css`
+7. **Use it.** Before any gate, do the visitor's main task by touch in Playwright, at
+   390px, start to finish, with a screenshot per step. Then do it badly: overshoot,
+   skip a field, go back. Fix what made you pause (`references/critique.md`, part 0).
+8. **Gate.** `node $AXIOM/scripts/gate.mjs <file|url> --spec motion-spec.json --tokens tokens.css`
    reports a profile (tell, hand, craft, colour, motion) and saves screenshots.
-8. **Critique.** Open every screenshot and follow `references/critique.md`.
-   Fix, then return to 7. At least one full round, always.
-9. **Security.** Fill the table in `references/owasp-2025-checklist.md`. A static
+9. **Critique.** Open every screenshot and follow `references/critique.md`.
+   Fix, then return to 8. At least one full round, always.
+10. **Security.** Fill the table in `references/owasp-2025-checklist.md`. A static
    page may answer most rows with `out-of-scope` and a reason. No empty cells.
-10. **Memory.** Record what was decided and what it rests on
+11. **Memory.** Record what was decided and what it rests on
     (`references/memory-schema.md`).
 
 ## Read only when it applies
@@ -50,7 +53,7 @@ direction and the second with measurements plus your own eyes on screenshots.
 | a shared component library | `references/systems.md` |
 | open questions about users, or a variant to rehearse | `references/research.md` |
 
-Audit of an existing page: 1, 2, 7, 8, then fix what they show. No deal unless
+Audit of an existing page: 1, 2, 7, 8, 9, then fix what they show. No deal unless
 a redesign was asked for.
 
 ## Gate

@@ -139,6 +139,17 @@ run("scrub: follows the finger, coasts, stops, answers to keys", async () => {
   assert.notEqual(await at(), rest);
 });
 
+run("scrub: scrolling past it changes nothing", async () => {
+  const { page, drag } = await phone("scrub");
+  await page.addStyleTag({ content: "body{min-height:300svh}" });
+  const b = await page.locator("canvas").boundingBox();
+  await page.evaluate(top => scrollTo(0, top), Math.max(0, b.y - 200));
+  const c = await page.locator("canvas").boundingBox(), x = c.x + 150;
+  await drag([x, c.y + 250], [x + 14, c.y + 40], { steps: 10 });
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator("canvas").getAttribute("aria-valuenow"), "0");
+});
+
 run("relief: draws, answers the finger, then sleeps", async () => {
   const { page, drag, errors, shot } = await phone("relief");
   await page.addScriptTag({ content: "window.draws=0;const d=WebGLRenderingContext.prototype.drawArrays;WebGLRenderingContext.prototype.drawArrays=function(...a){window.draws++;return d.apply(this,a)}" });

@@ -17,6 +17,13 @@
 
 Status values: `pass` | `fail` | `out-of-scope + reason`.
 
+## Static page, no form, no login
+Six rows have no surface. Write `out-of-scope: static page, no server code` in A01,
+A04, A06, A07, A09 and A10, and spend the time on the four that are real:
+A02 headers and CSP on the host, A03 where scripts and fonts come from, A05 anything
+read from the URL into the page, A08 integrity of third-party files. As soon as there
+is a form, a message link with user text or an API call, fill all ten properly.
+
 ## Category checks
 - A01: ownership checks, allowlisted user URLs, private/metadata IP blocking, server-side role checks.
 - A02: HSTS, nosniff, CSP frame-ancestors, no debug/admin consoles, no stack traces, CSP-safe token CSS.

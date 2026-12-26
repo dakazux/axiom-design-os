@@ -7,6 +7,19 @@ Best done by someone who did not build it: the `axiom-design-review` agent if it
 installed, or any subagent given only the screenshots, the gate output, the Design
 Read and this file. Not your reasoning.
 
+## 0. Use it
+From the walk through the main task, answer:
+- How many taps and fields from landing to done? Which could go?
+- Is the promise that matters most to this visitor on the first phone screen?
+- After every action, is the *consequence* visible next to the finger? A wheel that
+  changes the day must show the day where the eye already is.
+- Is each unusual control at least as precise as the plain one it replaces? If a
+  swipe can overshoot, add detents, a limit at boundaries, and plain buttons.
+- Do the facts agree? Times, prices, totals and promises on different parts of the
+  page must not contradict each other.
+- What happens after "send"? The confirmation is a designed screen: what was booked,
+  how to change it, how to keep it.
+
 ## 1. Perceive: what is there
 Look at `mobile-first-screen.png` briefly, then without looking back:
 - What did I see first, second, third?
@@ -26,9 +39,10 @@ No job: delete.
 | Rhythm | Do sections differ in density, or repeat one band? |
 | Detail | Alignment, line breaks, numerals, punctuation, optical spacing? |
 | Copy | Does it say things only this subject could say? |
+| Use | Was the main task quick, precise and finished properly? |
 
-0 absent, 1 ordinary, 2 someone would screenshot it. Pass: 10 of 14, no zeros.
-First drafts usually land at 6-8. If yours scored 13, look again.
+0 absent, 1 ordinary, 2 someone would screenshot it. Pass: 11 of 16, no zeros.
+First drafts usually land at 7-9. If yours scored 14, look again.
 
 ## 3. Predict: what will go wrong
 For the main task, one thumb, first visit: where does the person hesitate, what will
@@ -46,12 +60,17 @@ the user decides. Mark pure taste as taste. It counts, but it does not block.
 
 Fix all three, run the gate again, look again.
 
+`mobile-screen-*.png` show what a scrolling visitor meets. `mobile-full.png` is for
+rhythm only: fixed bars are hidden and scroll effects are frozen in it.
+
 ## Common misses
 - One orphan word on the last headline line, or a break inside a phrase
 - Desktop that is a phone layout with empty sides
 - Everything the same distance apart
 - Text on a picture that is readable only in this crop
 - Landscape: does the pinned part fit in 390px of height?
+- Dots and marks at small sizes: `i` and `ı`, `ş` and `s` must differ at a glance
+- The same information offered twice
 - The end of the page: does it finish, or stop at a grey footer?
 - Long names, empty lists, errors (`states.md`)
 
