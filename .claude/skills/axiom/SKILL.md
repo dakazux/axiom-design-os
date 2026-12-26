@@ -23,8 +23,9 @@ direction and the second with measurements plus your own eyes on screenshots.
    come from here. Never invent facts about a real client; mark placeholders.
 4. **Deal.** `node $AXIOM/scripts/deal.mjs --register <cinematic|editorial|instrumental|minimal>`
    gives three hands. The register is the YOĞUNLUK line of the Design Read: choose it
-   first and deal once. Pick one hand and turn it into a direction
-   (`references/directions.md`). An existing brand overrides any card.
+   first and deal once. First write the visitor's
+   question and three ways to answer it, then pick a hand and turn it into a direction
+   (`references/directions.md`). Look at two openings before building the rest. An existing brand overrides any card.
    Tokens: `color.mjs build` (`references/color-system.md`); scale and leading:
    `references/typography.md`.
 5. **Build at 390px first**, then widen (`references/mobile.md`,

@@ -3,6 +3,14 @@
 `deal.mjs` exists because asking a model to "be original" returns its second
 most likely answer. The hand is chance. Your work is making it inevitable.
 
+## First the answer, then the look
+The deal decides how the page looks. It must not decide what the page *is*.
+1. Write the visitor's question in their words, and the fact about the subject that makes
+   it harder than it seems ("do they fit" is also "are they dry").
+2. Write three different ways a page could answer it: a list, a tool, a picture that is
+   the timetable. Not three styles. Say in a line each why two of them lose.
+3. Only now pick a hand, for the way that won.
+
 ## Pick
 For each hand write one line: "For [subject], this means ___."
 - Take the hand whose line names something only this subject has.
@@ -19,6 +27,8 @@ Write this sheet before code, at most a screen long:
 | Ground, ink, signal as OKLCH values | colour card, sampled from a named thing in the subject |
 | Display and text face | type card + the search below |
 | Phone first screen, sketched in words | composition card |
+| Its one large line: the visitor's question, or the answer | step 1 above |
+| The moment they will describe to a friend, and what of theirs is in it | "The made thing" |
 | Phone navigation | shell card |
 | Images, and where they really come from | material card |
 | Signature motion and what the thumb does | signature card |
@@ -36,6 +46,20 @@ A strong page has one element that visibly took longer than the rest: an illustr
 that reacts, a true diagram, a working tool. Decide what it is, and that using it moves
 the visitor toward the goal. Give it about half your effort. The rest of the page may be
 plain, but it must be finished: every state, every edge, the confirmation too.
+
+**Carry it through.** What the visitor picked, typed or built at the top comes back
+later, changed: their car in its lane, their pots in the fire. A finale made of coloured
+bands and advice is where a page turns into a leaflet. The confirmation shows the same
+thing in its new state, and so does the first screen when they scroll back up.
+
+**A tool still needs an opening.** An efficient first screen with no large line reads as
+settings. Build the first screen of *two* hands before anything else, real words and real
+type, look at them side by side at 390x664, and keep the one a stranger would stop for.
+
+**No costume.** Worn paint, hazard stripes, plus-sign grids, stencils for "industrial";
+kraft paper and stamps for "handmade": that is a theme, not a subject. A material earns
+its place when it does something: it is measured, moved, or read. And a figure people
+came for is never distressed, cut or redrawn past the point where a 4 is a 4.
 
 If the dealt idea and the visitor's task pull apart, the task wins. An original control
 that is slower than a list is a poster, not an interface.
@@ -66,6 +90,8 @@ on the real pairs, in sunlight terms: 4.5:1 is the floor for text, not the goal.
 
 ## Copy
 - Headline: a fact, an offer or an odd truth about the subject. Not a promise.
+- Write headings a person would say aloud. A page of clipped maxims ("Cold pots are wet
+  pots.") sounds generated, however good each one is. One is a voice, five are a tic.
 - Buttons name what happens: "See Saturday's tables", not "Get started".
 - Write in the audience's language natively. Do not translate English slogans.
 - Delete the first sentence of every paragraph and see if anything is lost.

@@ -139,6 +139,17 @@ until a page needs them. `axiom-design-review` is a separate reviewer agent.
 - `templates/axiom-starter/` has agent instructions and a CI workflow for your project.
 - `tests/` checks the scorers, plays every effect, and scans for personal data.
 
+## Next to superpowers
+
+[superpowers](https://github.com/obra/superpowers) teaches an agent how to work: ask, plan, test,
+review. It has no design skill. AXIOM is about how the result looks, feels under a thumb and
+measures. They do not get in each other's way, and you can install both.
+
+We compared them blind, two briefs and three judges. **AXIOM 2.2 lost, five verdicts to one:** better
+at finishing the task (9.2 against 7.5), weaker first impression (7.8 against 9.1). What we
+learned went into 2.3, which has not been compared yet. Numbers, method and limits:
+[docs/benchmark.md](docs/benchmark.md).
+
 ## What it is not
 
 - Not a guarantee of good design. The score finds known defaults; a dull page can

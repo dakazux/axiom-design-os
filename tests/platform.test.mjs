@@ -141,3 +141,25 @@ run("a page with a strict security policy can still be audited", async () => {
   const jobs = [["access-audit.mjs", "p.html"], ["mobile-audit.mjs", "p.html", "--shots", "shots"], ["craft-audit.mjs", "p.html"], ["tell-score.mjs", "p.html"], ["vitals-audit.mjs", "p.html"], ["honesty-audit.mjs", "p.html"], ["listen.mjs", "p.html", "--do", "button:Save; press"]];
   for (const [i, r] of (await Promise.all(jobs.map(j => node(dir, ...j)))).entries()) { assert.notEqual(r.code, 2, `${jobs[i][0]}\n${r.out}`); assert.doesNotMatch(r.out, /Refused to|violates the following|^\s+at /m, jobs[i][0]); }
 });
+
+run("phones open links with browser bars: what disappears there is named", async () => {
+  const dir = fresh(), body = '<main><p class="offer">Rent half a shelf in our kiln</p><h1>They fit</h1><button>Book</button></main>';
+  put(dir, "sheds.html", html(`<style>@media (max-height:700px){.offer{display:none}}</style>${body}`)); put(dir, "keeps.html", html(body));
+  const [sheds, keeps] = await Promise.all(["sheds.html", "keeps.html"].map(f => node(dir, "mobile-audit.mjs", f, "--shots", `shots-${f}`)));
+  assert.match(sheds.out, /hidden-by-browser-bars.*Rent half a shelf/); assert.doesNotMatch(keeps.out, /hidden-by-browser-bars/);
+  assert.ok(readFileSync(join(dir, "shots-keeps.html/mobile-first-screen-bars.png")).length > 1000);
+});
+
+run("text in a closed fold is not on top of anything", async () => {
+  const dir = fresh();
+  put(dir, "fold.html", html(`<main><details><summary>Show as a table</summary>${"<p>From the island at nine</p>".repeat(6)}</details><h1 style="margin:0">Drive on board</h1><p>Two fields and a button.</p></main>`));
+  assert.doesNotMatch((await node(dir, "mobile-audit.mjs", "fold.html")).out, /text-overlap/);
+});
+
+run("a page that lays itself out in script gets a moment after a resize", async () => {
+  const dir = fresh();
+  put(dir, "late.html", html(`<main><h1>Late</h1><div id="w" style="height:40px;background:#dde"></div></main><script>const fit = () => { document.getElementById("w").style.width = document.documentElement.clientWidth - 40 + "px"; }; fit(); addEventListener("resize", () => setTimeout(fit, 120));</script>`));
+  assert.doesNotMatch((await node(dir, "mobile-audit.mjs", "late.html")).out, /overflow/);
+  put(dir, "wide.html", html(`<main><h1>Wide</h1><div style="height:40px;width:380px;background:#dde"></div></main>`));
+  assert.match((await node(dir, "mobile-audit.mjs", "wide.html")).out, /horizontal-overflow/, "a real overflow is still found");
+});

@@ -2,7 +2,8 @@
 
 AXIOM was built as an original synthesis, inspired by:
 
-- obra/superpowers — skill architecture and progressive-disclosure pattern
+- obra/superpowers — skill architecture and progressive-disclosure pattern; weighing several
+  approaches before designing, learned from a comparison we lost (`docs/benchmark.md`)
 - ai-design-tells — 27-tell taxonomy idea and 0–100 score
 - OWASP Top 10:2025 — security checklist categories; see https://owasp.org/Top10/2025/
 - OWASP Agentic Skills Top 10 (draft) — names of the risks in the skill check

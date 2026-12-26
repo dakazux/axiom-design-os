@@ -35,6 +35,13 @@ npx github:dakazux/axiom-design-os gate sayfa.html
 | `tokens guide tokens.css --out tokens.md` | ajanın renk uydurmaması için token rehberi |
 | `tokens use tokens.css --src uygulama` | token'lar gerçekten kullanılıyor mu? |
 
+## Superpowers ile karşılaştırma
+
+Kör karşılaştırmada **AXIOM 2.2 kaybetti: altı karardan beşi superpowers'a gitti.** Görevi
+tamamlatmada daha iyiydi (9,2'ye 7,5), ilk izlenimde geride kaldı (7,8'e 9,1). Çıkan dersler
+2.3 sürümünde; bu sürüm henüz yeniden karşılaştırılmadı. Ayrıntılar:
+[docs/benchmark.md](docs/benchmark.md) (İngilizce). İkisi birlikte de kullanılabilir.
+
 ## Ne değildir
 
 İyi tasarımın garantisi, hukuki görüş, erişilebilirlik belgesi ya da gerçek telefonda

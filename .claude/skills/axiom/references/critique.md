@@ -16,16 +16,22 @@ From the walk through the main task, answer:
 - Is each unusual control at least as precise as the plain one it replaces? If a
   swipe can overshoot, add detents, a limit at boundaries, and plain buttons.
 - Do the facts agree? Times, prices, totals and promises on different parts of the
-  page must not contradict each other.
+  page must not contradict each other. An arrival and a departure from the same stop look
+  like a contradiction until both are labelled.
 - Can someone who would rather call do it from the first screen?
+- Add my own data to the sample: is the sample gone, and are price and total mine?
+- Scroll back up after finishing: does the first screen know?
 - What happens after "send"? The confirmation is a designed screen: what was booked,
   how to change it, how to keep it.
 
 ## 1. Perceive: what is there
-Look at `mobile-first-screen.png` briefly, then without looking back:
+Look at `mobile-first-screen-bars.png` briefly: that is how a link opens on a phone, with the
+browser's own bars. Then without looking back:
 - What did I see first, second, third?
 - What is this, and for whom?
 - Which site does it remind me of? "Any startup" means back to the direction.
+- Which theme is it wearing? If "industrial" or "artisan" describes it, see "No costume".
+- After the whole page: which one moment would I describe to a friend? None is a finding.
 
 ## 2. Understand: what each part is for
 Name the job of every block on the phone page. Two blocks with the same job: merge.
@@ -43,7 +49,11 @@ No job: delete.
 | Use | Was the main task quick, precise and finished properly? |
 
 0 absent, 1 ordinary, 2 someone would screenshot it. Pass: 11 of 16, no zeros.
-First drafts usually land at 7-9. If yours scored 14, look again.
+Idea and Type need a 2. First drafts usually land at 7-9. If yours scored 14, look again.
+
+A tell score of 0 is no argument here. In our own blind comparison, pages that scored 0 and
+4 were still called "a little machine-made" by people who only looked. Builders who judged
+themselves missed all of it: find someone else to do this part.
 
 ## 3. Predict: what will go wrong
 For the main task, one thumb, first visit: where does the person hesitate, what will
