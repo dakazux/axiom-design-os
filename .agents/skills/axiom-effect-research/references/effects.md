@@ -26,6 +26,16 @@ Name a physical behaviour in the subject and list its phases (cloth: lift, lag,
 settle). Map the phases to scroll position or drag distance. Build it grey first.
 If grey boxes are not satisfying to move, colour will not save it.
 
+## Is the signature big enough
+One signature is allowed, so it may not whisper. A small wiggle passes every audit
+and is forgotten. Check on a phone screenshot taken mid-gesture:
+- It moves something that fills at least a third of the screen, or moves the
+  viewpoint itself: the drawing pans, zooms or turns to the part being discussed.
+- It follows the thumb while the thumb moves, not only after a tap.
+- The visitor's choice leaves a lasting change they can see from arm's length.
+- Someone could describe it to a friend in one sentence.
+Two of the four at least. If it still feels quiet, enlarge this one; do not add a second.
+
 ## Two traps on touch
 - With `touch-action: pan-y` the browser may take over a drag and send
   `pointercancel`. That is not a release: restore the value the drag started from.

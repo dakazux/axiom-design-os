@@ -17,6 +17,7 @@ From the walk through the main task, answer:
   swipe can overshoot, add detents, a limit at boundaries, and plain buttons.
 - Do the facts agree? Times, prices, totals and promises on different parts of the
   page must not contradict each other.
+- Can someone who would rather call do it from the first screen?
 - What happens after "send"? The confirmation is a designed screen: what was booked,
   how to change it, how to keep it.
 
