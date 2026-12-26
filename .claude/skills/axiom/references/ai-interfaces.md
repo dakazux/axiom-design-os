@@ -27,7 +27,8 @@ capability, not once for everything. Irreversible or costly actions stop at
 - Say what is uncertain and why ("two invoices match"), then offer the choices.
 - A percentage only if it is calibrated. Otherwise it is decoration.
 - Hand over to a person with the context attached.
-- Mark generated content. Never let it pose as a person.
+- Mark generated content. Never let it pose as a person. In the EU a chat must say that it is
+  an AI, at the latest with the first message (`honesty.md`). Say it in text, not by icon.
 - Show reasons people can check (sources, inputs used). A long "thinking" text is
   not an explanation.
 

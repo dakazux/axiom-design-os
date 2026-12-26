@@ -12,7 +12,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { requirePlaywright, toUrl, parseArgs, open, walk, DESKTOP } from "./browser.mjs";
+import { addRules, requirePlaywright, toUrl, parseArgs, open, walk, DESKTOP } from "./browser.mjs";
 
 const args = parseArgs(process.argv.slice(2), ["json"]);
 if (!args._[0]) { console.error("Usage: node access-audit.mjs <file.html|url> [--json] [--report acr.md [--review review.json]]"); process.exit(2); }
@@ -98,7 +98,7 @@ try {
   await open(phone, url);
   const cut = () => [...document.querySelectorAll("p, li, a, button, label, h1, h2, h3, td, span")].filter(el => { const s = getComputedStyle(el); return el.clientWidth > 1 && el.clientHeight > 1 && /hidden|clip/.test(s.overflowX + s.overflowY) && (el.scrollHeight > el.clientHeight + 3 || el.scrollWidth > el.clientWidth + 3) && el.textContent.trim(); }).map(el => el.textContent.trim().slice(0, 28));
   const before = await phone.evaluate(cut);
-  await phone.addStyleTag({ content: "*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}" });
+  await addRules(phone, "*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}");
   const after = (await phone.evaluate(cut)).filter(t => !before.includes(t));
   if (after.length) add("fail", "spacing-cuts-text", "1.4.12", `${after.length}x with wider text spacing, e.g. "${after[0]}"`);
 } finally { await browser.close(); }

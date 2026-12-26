@@ -109,3 +109,6 @@ export async function walk(page) {
     await new Promise(done => setTimeout(done, 200));
   });
 }
+
+/** Add CSS from outside. A style tag would be refused by a page with a strict policy. */
+export const addRules = (page, css) => page.evaluate(css => { const sheet = new CSSStyleSheet(); sheet.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; }, css);

@@ -1,0 +1,16 @@
+name: False alarm
+description: AXIOM blocked or warned about something that is fine
+labels: ["false alarm"]
+body:
+  - type: textarea
+    id: line
+    attributes: { label: The line it printed, render: text }
+    validations: { required: true }
+  - type: textarea
+    id: page
+    attributes: { label: A page that shows it, description: "A public address or the smallest HTML that still triggers it. No client data." }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Why is it wrong here? }
+    validations: { required: true }

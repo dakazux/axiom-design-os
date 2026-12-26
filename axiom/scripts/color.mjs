@@ -4,6 +4,9 @@
 //
 //   node color.mjs build --seed "#1f6f5c" [--ground "#c7e4e9"] [--out tokens.css]
 //     --seed is what people press; --ground tints surfaces, lines and text
+//   node color.mjs build --brands brands.json --out tokens.css
+//     { "north": { "seed": "#..", "ground": "#..", "tokens": { "radius": "2px" } }, "south": {} }
+//     one meaning layer for all, one primitive layer each; <html data-brand="south">
 //   node color.mjs lint tokens.css
 //
 // WCAG 2.2 ratios decide. APCA is printed as advice when the project has the
@@ -93,7 +96,7 @@ export function onSolid(solid) {
 }
 const STATES = { danger: { l: 0.52, c: 0.19, h: 27 }, warning: { l: 0.8, c: 0.15, h: 78 }, success: { l: 0.63, c: 0.13, h: 162 } };
 
-const SEMANTIC = {
+export const SEMANTIC = {
   "surface": "neutral-1", "surface-raised": "neutral-2", "surface-sunken": "neutral-3", "text": "neutral-12", "text-muted": "neutral-11", "line": "neutral-6", "line-control": "neutral-8",
   "action": "brand-9", "action-hover": "brand-10", "action-pressed": "brand-11", "on-action": "on-brand", "on-action-pressed": "on-brand-pressed", "action-quiet": "brand-3", "action-text": "brand-11", "focus": "brand-11",
   "danger": "danger", "on-danger": "on-danger", "warning": "warning", "on-warning": "on-warning", "success": "success", "on-success": "on-success"
@@ -118,12 +121,29 @@ export function compile(seed, ground = seed) {
   };
   return { light: theme(false), dark: theme(true) };
 }
-const CONTRACT = [["text", "surface", 7], ["text", "surface-sunken", 7], ["text-muted", "surface", 4.5], ["text-muted", "surface-sunken", 4.5], ["line-control", "surface", 3], ["on-action", "action", 4.5], ["on-action", "action-hover", 4.5], ["on-action-pressed", "action-pressed", 4.5], ["action-text", "surface", 4.5], ["focus", "surface", 3], ["on-danger", "danger", 4.5], ["on-warning", "warning", 4.5], ["on-success", "success", 4.5]];
+export const CONTRACT = [["text", "surface", 7], ["text", "surface-sunken", 7], ["text-muted", "surface", 4.5], ["text-muted", "surface-sunken", 4.5], ["line-control", "surface", 3], ["on-action", "action", 4.5], ["on-action", "action-hover", 4.5], ["on-action-pressed", "action-pressed", 4.5], ["action-text", "surface", 4.5], ["focus", "surface", 3], ["on-danger", "danger", 4.5], ["on-warning", "warning", 4.5], ["on-success", "success", 4.5]];
 
 export function render({ light, dark }) {
   const block = (tokens, pad) => Object.entries(tokens).map(([k, v]) => `${pad}--${k}: ${css(v)};`).join("\n");
   const alias = map => Object.entries(map).map(([k, v]) => k === v ? null : `  --${k}: var(--${v});`).filter(Boolean).join("\n");
   return `/* 1. Primitive: the only layer a rebrand touches. */\n:root {\n  color-scheme: light dark;\n${block(light, "  ")}\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n${block(dark, "    ")}\n  }\n}\n\n/* 2. Semantic: what a colour is for. 3. Component: where it is used. */\n:root {\n${alias(SEMANTIC)}\n\n${alias(COMPONENT)}\n}\n`;
+}
+
+/** The brands a sheet knows, and the sheet as one of them sees it. */
+export const brandNames = source => [...new Set([...source.matchAll(/\[data-brand=["']?([\w-]+)["']?\]/g)].map(m => m[1]))];
+export function forBrand(source, brand) {
+  const text = source.replace(/\/\*[\s\S]*?\*\//g, "");
+  const applies = head => head.split(",").some(sel => !sel.includes("[data-brand") || (brand && (/\[data-brand\]/.test(sel) || brandNames(sel).includes(brand))));
+  const walk = part => { let out = "", at = 0; for (;;) { const open = part.indexOf("{", at); if (open < 0) return out + part.slice(at); let depth = 1, end = open + 1; while (end < part.length && depth) { if (part[end] === "{") depth++; else if (part[end] === "}") depth--; end++; } const head = part.slice(at, open), body = part.slice(open + 1, end - 1); if (/^\s*@(media|supports|layer|container)/.test(head)) out += `${head}{${walk(body)}}\n`; else if (applies(head)) out += `${head.replace(/\[data-brand[^\]]*\]/g, ":root")}{${body}}\n`; at = end; } };
+  return walk(text);
+}
+
+/** Many brands, one meaning. The first brand is also what a page without a brand gets. */
+export function renderBrands(brands) {
+  const names = Object.keys(brands), block = (tokens, extra, pad) => [...Object.entries(tokens).map(([k, v]) => `${pad}--${k}: ${css(v)};`), ...Object.entries(extra ?? {}).map(([k, v]) => `${pad}--${k}: ${v};`)].join("\n");
+  const parts = names.map((n, i) => { const sel = `${i ? "" : ":root, "}[data-brand="${n}"]`, b = brands[n]; return `${sel} {\n${block(b.light, b.tokens, "  ")}\n}\n@media (prefers-color-scheme: dark) {\n  ${sel} {\n${block(b.dark, null, "    ")}\n  }\n}`; });
+  const shared = render({ light: {}, dark: {} }).split("/* 2.")[1].replace(":root {", ":root, [data-brand] {");
+  return `/* 1. Primitive: one block per brand. A new brand adds a block and nothing else. */\n:root { color-scheme: light dark; }\n${parts.join("\n\n")}\n\n/* 2.${shared}`;
 }
 
 async function advisory() {
@@ -135,15 +155,18 @@ async function advisory() {
 }
 
 export function lint(source) {
+  const brands = brandNames(source);
+  if (brands.length) return brands.flatMap(b => lint(forBrand(source, b)).map(i => ({ ...i, detail: `${b}: ${i.detail}` })));
   const issues = [], add = (level, id, detail) => issues.push({ level, id, detail });
-  const tokens = [];
+  const found = new Map();
   let dark = false, depth = 0;
   for (const line of source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/([^;{}\s])\s*}/g, "$1;}").replace(/([{};])/g, "$1\n").split("\n")) {
     if (/prefers-color-scheme:\s*dark|\.dark\b|data-theme=["']?dark/.test(line)) { dark = true; depth = 0; }
     const m = line.match(/--([\w-]+)\s*:\s*([^;]+);/);
-    if (m && !/var\(|gradient/.test(m[2])) { const color = parse(m[2]); if (color) tokens.push({ name: m[1], raw: m[2].trim(), color, theme: dark ? "dark" : "light" }); }
+    if (m && !/var\(|gradient/.test(m[2])) { const color = parse(m[2]); if (color) found.set(`${dark}/${m[1]}`, { name: m[1], raw: m[2].trim(), color, theme: dark ? "dark" : "light" }); }
     if (dark) { depth += (line.match(/{/g) ?? []).length - (line.match(/}/g) ?? []).length; if (depth <= 0 && line.includes("}")) dark = false; }
   }
+  const tokens = [...found.values()];
   if (!tokens.length) add("fail", "no-colours", "no literal colour tokens found");
   const other = tokens.filter(t => !t.raw.toLowerCase().startsWith("oklch"));
   if (other.length) add("warn", "not-oklch", `${other.length} token(s), e.g. --${other[0].name}: ${other[0].raw} = ${css(other[0].color)}`);
@@ -173,7 +196,32 @@ export function lint(source) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = parseArgs(process.argv.slice(2)), [command, file] = args._;
-  if (command === "build" && args.seed) {
+  if (command === "build" && args.brands) {
+    const stop = why => { console.error(why); process.exit(2); };
+    let list; try { list = JSON.parse(readFileSync(args.brands, "utf8")); } catch (e) { stop(`${args.brands}: ${e.message}`); }
+    const names = Object.keys(list), brands = {}, keys = n => Object.keys(list[n].tokens ?? {}), all = [...new Set(names.flatMap(keys))];
+    if (!names.length) stop("No brand in the file.");
+    for (const n of names) {
+      const { seed, ground, tokens = {} } = list[n], read = c => parse(String(c)) ?? stop(`${n}: cannot read colour ${c}`);
+      if (!/^[a-z][\w-]*$/i.test(n)) stop(`"${n}" cannot be a brand name; use letters, digits and -`);
+      if (!seed) stop(`${n}: seed is missing`);
+      for (const [k, v] of Object.entries(tokens)) { if (!/^[a-z][\w-]*$/i.test(k) || /[;{}<]/.test(v)) stop(`${n}: cannot write token ${k}`); if (k in SEMANTIC || k in COMPONENT) stop(`${n}: ${k} belongs to the shared layer; a brand may only change primitives and its own values`); }
+      brands[n] = { ...compile(read(seed), ground ? read(ground) : undefined), tokens };
+    }
+    const sheet = renderBrands(brands), log = args.out ? console.log : console.error;
+    if (args.out) writeFileSync(args.out, sheet); else console.log(sheet);
+    let broken = 0;
+    for (const n of names) {
+      const rows = ["light", "dark"].flatMap(theme => CONTRACT.map(([fg, bg, need]) => { const of = t => brands[n][theme][SEMANTIC[t] ?? t]; return { what: `${theme} ${fg} on ${bg}`, need, ratio: contrast(of(fg), of(bg)) }; }));
+      const low = rows.filter(r => r.ratio < r.need), closest = [...rows].sort((a, b) => a.ratio / a.need - b.ratio / b.need)[0], gap = all.filter(k => !keys(n).includes(k));
+      broken += low.length + gap.length;
+      log(`  ${low.length || gap.length ? "FAIL" : "ok  "} ${n.padEnd(12)} ${rows.length - low.length} of ${rows.length} pairs hold; closest is ${closest.what}, ${closest.ratio.toFixed(2)}:1 (needs ${closest.need})`);
+      for (const r of low) log(`       ${r.what} ${r.ratio.toFixed(2)}:1 (needs ${r.need})`);
+      for (const k of gap) log(`       --${k} is missing; it would silently take the value of ${names[0]}`);
+    }
+    for (const i of lint(sheet)) { if (i.level === "fail") broken++; log(`  ${i.level.toUpperCase()} ${i.id}: ${i.detail}`); }
+    process.exitCode = broken ? 1 : 0;
+  } else if (command === "build" && args.seed) {
     const seed = parse(args.seed);
     if (!seed) { console.error(`Cannot read colour: ${args.seed}`); process.exit(2); }
     const ground = args.ground ? parse(args.ground) : undefined;
@@ -197,5 +245,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(`Color Lint: ${failed ? "FAIL" : "PASS"}  (${failed} failures, ${issues.length - failed} warnings)`);
     for (const i of issues) console.log(`  ${i.level.toUpperCase()}  ${i.id}: ${i.detail}`);
     process.exitCode = failed ? 1 : 0;
-  } else { console.error('Usage: node color.mjs build --seed "<colour>" [--ground "<colour>"] [--out tokens.css] | node color.mjs lint <tokens.css>'); process.exit(2); }
+  } else { console.error('Usage: node color.mjs build --seed "<colour>" [--ground "<colour>"] [--out tokens.css] | build --brands brands.json | node color.mjs lint <tokens.css>'); process.exit(2); }
 }

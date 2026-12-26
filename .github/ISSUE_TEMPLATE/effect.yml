@@ -1,0 +1,11 @@
+name: Effect or idea
+description: A recipe for the thumb, a platform, a translation
+labels: ["help wanted"]
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: What should it do?, description: "For an effect: what the thumb does, what answers, and what happens with reduced motion." }
+    validations: { required: true }
+  - type: dropdown
+    id: who
+    attributes: { label: Would you build it?, options: ["Yes", "With help", "No, just the idea"] }

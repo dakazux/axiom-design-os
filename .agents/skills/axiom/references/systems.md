@@ -26,11 +26,45 @@ Share of UI built from the system, overrides per component, time from proposal t
 release, days until products take an update, age of deprecated parts still in use.
 Overrides are feedback: five teams overriding one padding means it is wrong.
 
+## Agents write interface code too
+Without a page that says what a token is for, an agent makes up names that look right
+(`--color-primary-600`). The browser drops the line and nobody sees an error.
+
+```bash
+node scripts/tokens.mjs guide tokens.css --out design/tokens.md     # then name it in AGENTS.md
+node scripts/tokens.mjs guide tokens.css --check design/tokens.md   # in CI: fails when stale
+```
+The guide comes from the CSS: a comment behind a token is its description, `/* proposed:
+why */` marks an idea nobody may use yet, `/* deprecated, use --x */` one that is leaving.
+All three survive the trip to DTCG and back. An `llms.txt` is for public documentation
+sites; inside a repository agents read `AGENTS.md`.
+
+## Is it used?
+```bash
+node scripts/tokens.mjs use tokens.css --src apps/shop --src apps/admin --min 80
+```
+| | Read from | High use, but |
+|---|---|---|
+| Reach | share of colours that come from a token | says nothing about right or wrong use |
+| Conformity | colours typed by hand although a token exists; invented names | low: the guide is not read |
+| Trust | not in the code. Ask each team: did you look here first, would you again? | low: people use it because they must, and leave when they can |
+
+Overrides are the nearest trace of trust. Compare teams by reading their code with them,
+never as a ranking: a ranked team hides its overrides.
+
+## What is it worth?
+`saved = hours not spent rebuilding x rate`, `cost = hours of the people who run it x rate`.
+Return = (saved - cost) / cost. Every input comes from this organisation: time two real
+screens with and without the system, count duplicates that were removed, take hours from
+the calendar. Give a low and a high case and the month in which it breaks even. The first
+year is often negative; say so. If a number is missing, write "not measured". Percentages
+from other companies' case studies are advertising.
+
 ## One source for tokens
 `tokens.css` is the source until a design tool or an app needs the same values. Then:
 
 ```bash
-node scripts/tokens.mjs export tokens.css --out design/     # DTCG 2025.10, one file per theme
+node scripts/tokens.mjs export tokens.css --out design/     # DTCG 2025.10, one file per theme and brand, plus a resolver
 node scripts/tokens.mjs drift tokens.css design/from-figma.json --theme light
 node scripts/tokens.mjs css design/light.tokens.json --dark design/dark.tokens.json --out tokens.css
 ```

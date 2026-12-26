@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 // AXIOM Vitals Audit: speed, stability and weight on a slow phone.
 //
-//   node vitals-audit.mjs <file.html|url> [--field] [--json]
+//   node vitals-audit.mjs <file.html|url> [--field] [--budget page=600,script=80,font=60,image=300] [--json]
 //
 // The lab part loads the page on a throttled phone, scrolls it and taps things.
 // It cannot replace visitors: Google judges the 75th percentile of real visits.
 // --field adds those from the Chrome UX Report. It needs CRUX_API_KEY and sends
 // the public URL to Google.
+// --budget (KB) is a promise made before building; breaking it fails.
+// Grams of CO2e follow the Sustainable Web Design Model v4 with the constants of
+// @tgwf/co2: transferred bytes only, world average electricity. An estimate for
+// comparing two versions of a page, not a measurement.
 // Limits for LCP, INP and CLS are the ones in Google's web-vitals library.
 // Exit: 0 clean (warnings allowed) | 1 failures | 2 usage
 import { pathToFileURL } from "node:url";
@@ -16,6 +20,9 @@ const LIMITS = { LCP: [2500, 4000], INP: [200, 500], CLS: [0.1, 0.25] };
 const KB = 1024;
 // Weight is the part of a page's energy use that design decides, so it is a budget.
 const BUDGET = { page: [1536 * KB, 2048 * KB], script: 170 * KB, font: 120 * KB, image: 1024 * KB, thirdParties: 3 };
+// kWh per GB, use plus manufacture: data centre 0.055 + 0.012, network 0.059 + 0.013, device 0.080 + 0.081.
+const KWH_PER_GB = 0.3, GRAMS_PER_KWH = 494;
+export const grams = bytes => bytes / 1e9 * KWH_PER_GB * GRAMS_PER_KWH;
 const kb = n => `${Math.round(n / KB)}KB`;
 const say = (name, v) => v == null ? "not measured" : name === "CLS" ? v.toFixed(2) : v >= 1000 ? `${(v / 1000).toFixed(1)}s` : `${Math.round(v)}ms`;
 
@@ -58,6 +65,8 @@ function observe() {
 async function main() {
   const args = parseArgs(process.argv.slice(2), ["json", "field"]);
   if (!args._[0]) { console.error("Usage: node vitals-audit.mjs <file.html|url> [--field] [--json]"); process.exit(2); }
+  const promise = Object.fromEntries((args.budget ?? "").split(",").filter(Boolean).map(p => p.split("=")).map(([k, v]) => [k.trim(), +v * KB]));
+  if (Object.entries(promise).some(([k, v]) => !["page", "script", "font", "image"].includes(k) || !(v >= 0))) { console.error("--budget page=600,script=80,font=60,image=300 (KB)"); process.exit(2); }
   const url = await toUrl(args._[0]), issues = [], add = (level, id, detail) => issues.push({ level, id, detail });
   const browser = await requirePlaywright().launch();
   let lab, stats;
@@ -106,13 +115,14 @@ async function main() {
 
     const loaded = await Promise.all(requests), sum = list => list.reduce((n, r) => n + r.bytes, 0), of = kind => loaded.filter(r => r.kind === kind);
     const total = sum(loaded), home = new URL(url).host;
-    if (total > BUDGET.page[0]) add(total > BUDGET.page[1] ? "fail" : "warn", "page-weight", `${kb(total)}, budget ${kb(BUDGET.page[0])}`);
-    for (const kind of ["script", "font", "image"]) if (sum(of(kind)) > BUDGET[kind]) add("warn", `${kind}-weight`, `${kb(sum(of(kind)))} in ${of(kind).length} files, budget ${kb(BUDGET[kind])}`);
+    for (const [kind, limit] of Object.entries(promise)) { const used = kind === "page" ? total : sum(of(kind)); if (used > limit) add("fail", `${kind}-budget`, `${kb(used)}, promised ${kb(limit)}`); }
+    if (!promise.page && total > BUDGET.page[0]) add(total > BUDGET.page[1] ? "fail" : "warn", "page-weight", `${kb(total)}, budget ${kb(BUDGET.page[0])}`);
+    for (const kind of ["script", "font", "image"]) if (promise[kind] === undefined && sum(of(kind)) > BUDGET[kind]) add("warn", `${kind}-weight`, `${kb(sum(of(kind)))} in ${of(kind).length} files, budget ${kb(BUDGET[kind])}`);
     const old = of("image").filter(r => /png|jpe?g|gif/.test(r.type || r.url) && r.bytes > 100 * KB);
     if (old.length) add("warn", "image-format", `${old.length} image(s) over 100KB as PNG/JPEG; use AVIF or WebP`);
     const hosts = [...new Set(loaded.filter(r => /^https?:/.test(r.url)).map(r => new URL(r.url).host))].filter(h => h !== home);
     if (hosts.length > BUDGET.thirdParties) add("warn", "third-parties", `${hosts.length} other hosts: ${hosts.slice(0, 4).join(", ")}`);
-    stats = { bytes: total, script: sum(of("script")), font: sum(of("font")), image: sum(of("image")), requests: loaded.length, hosts: hosts.length, tapped };
+    stats = { bytes: total, grams: grams(total), script: sum(of("script")), font: sum(of("font")), image: sum(of("image")), requests: loaded.length, hosts: hosts.length, tapped };
   } finally { await browser.close(); }
 
   let real = null;
@@ -130,7 +140,7 @@ async function main() {
     console.log(`Vitals Audit: ${failed ? "FAIL" : "PASS"}  (${failed} failures, ${issues.length - failed} warnings)`);
     console.log(`  lab    ${row(lab)}  (slow 4G, 4x slower CPU, ${stats.tapped} taps)`);
     console.log(`  field  ${real?.metrics ? `${row(real.metrics)}  (75th percentile, phones, ${real.scope})` : real?.note ?? "not asked (--field)"}`);
-    console.log(`  weight ${kb(stats.bytes)}: ${kb(stats.script)} script, ${kb(stats.font)} fonts, ${kb(stats.image)} images, ${stats.requests} requests, ${stats.hosts} other hosts`);
+    console.log(`  weight ${kb(stats.bytes)}: ${kb(stats.script)} script, ${kb(stats.font)} fonts, ${kb(stats.image)} images, ${stats.requests} requests, ${stats.hosts} other hosts; about ${stats.grams.toFixed(stats.grams < 0.1 ? 3 : 2)} g CO2e a first visit (estimate)`);
     for (const i of issues.sort((a, b) => a.level.localeCompare(b.level))) console.log(`  ${i.level.toUpperCase()}  ${i.id}: ${i.detail}`);
   }
   process.exitCode = failed ? 1 : 0;

@@ -2,7 +2,8 @@
 
 AXIOM was built as an original synthesis, inspired by:
 
-- obra/superpowers — skill architecture and progressive-disclosure pattern
+- obra/superpowers — skill architecture and progressive-disclosure pattern; weighing several
+  approaches before designing, learned from a comparison we lost (`docs/benchmark.md`)
 - ai-design-tells — 27-tell taxonomy idea and 0–100 score
 - OWASP Top 10:2025 — security checklist categories; see https://owasp.org/Top10/2025/
 - OWASP Agentic Skills Top 10 (draft) — names of the risks in the skill check
@@ -10,7 +11,11 @@ AXIOM was built as an original synthesis, inspired by:
 - The spring in `motion.mjs` is the textbook damped oscillator; naming it by period and
   bounce follows a common convention in UI animation libraries
 - Google web-vitals (Apache-2.0) — thresholds and how INP and CLS are defined
-- Design Tokens Community Group, Format 2025.10 — token file format
+- Design Tokens Community Group, Format and Resolver 2025.10 — token files, brands and themes
+- Sustainable Web Design Model v4, constants as published in @tgwf/co2 (Apache-2.0) — grams per visit
+- Nielsen Norman Group — maturity as a shape instead of a ladder; the rubric and its rows are ours
+- Directive 2005/29/EC, Directive 2011/83/EU, Regulation (EU) 2024/1689 and proposal
+  COM(2026) 1100 — which rule a dark pattern can touch
 - Rauno Freiberg (interfaces) and Emil Kowalski — craft-floor interaction principles
 - GSAP, Lenis, and Three.js — motion stack references
 

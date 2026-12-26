@@ -28,12 +28,12 @@ const DECK = {
     ["map", "ci", "A plan, section or diagram of the subject is the navigation. Content hangs off places in it."],
     ["bottom-weight", "cm", "Everything gathers at the bottom third, near the thumb. The top is empty and meant."],
     ["interrupted-column", "e", "One reading column, repeatedly broken by full-bleed plates that ignore its margins."],
-    ["working-tool", "i", "The first screen is the product doing its job on real sample data. The visitor uses it before reading about it."],
+    ["working-tool", "i", "The first screen is the product doing its job, under one large line that asks or answers the visitor's question. Sample data leaves with the first real input."],
     ["filmstrip", "ce", "A sideways strip is the main axis, with the vertical page as its frame."],
     ["margin-notes", "ei", "Main text plus a live margin of figures, prices, sources. On phones the notes fold in after the line they belong to."]
   ],
   type: [
-    ["one-size", "eim", "One size for everything on the first screen. Hierarchy by weight, position and space only."],
+    ["two-sizes", "eim", "Two sizes on the first screen: one line or figure as large as it will go, one size for the rest. Nothing between."],
     ["narrow-tall", "ce", "Compressed face at great height, tight leading, two or three words a line."],
     ["wide-low", "ci", "Extended face, short words, set wide. Phones get fewer words, not smaller ones."],
     ["text-serif-large", "e", "A text serif used far above its intended size, regular weight, no italics."],

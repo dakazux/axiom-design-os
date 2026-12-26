@@ -8,6 +8,7 @@
 - One signature motion per page.
 - Phone first: built at 390px, Mobile Audit without failures.
 - This repository is public: no names, e-mails, local paths or client data.
+- No invented case studies, savings or quotes, here or on pages.
 
 ## Procedures
 - `.agents/skills/axiom/` — main engine (`scripts/gate.mjs` runs every check)

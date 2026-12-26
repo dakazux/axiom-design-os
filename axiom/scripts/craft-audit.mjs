@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// AXIOM Craft Audit: type, language and honesty, measured on
-// the running page at phone and desktop size.
+// AXIOM Craft Audit: type and language, measured on the running
+// page at phone and desktop size.
 //
 //   node craft-audit.mjs <file.html|url> [--json]
 //
@@ -44,15 +44,9 @@ function readType(name) {
   return out;
 }
 
-function readHonesty() {
-  const out = [], text = el => (el.textContent ?? "").replace(/\s+/g, " ").trim();
+function readLanguage() {
+  const out = [];
   if (!document.documentElement.lang) out.push(["fail", "language", "lang-missing", "<html lang> is empty: wrong hyphenation, uppercase and screen reader voice"]);
-  const sold = [...document.querySelectorAll("input[type=checkbox]:checked, [role=switch][aria-checked=true]")].find(el => /newsletter|marketing|offers|partners|bülten|kampanya|pazarlama|ticari ileti|haberdar|insurance|sigorta/i.test([...(el.labels ?? [])].map(text).join(" ") + (el.getAttribute("aria-label") ?? "") + el.name));
-  if (sold) out.push(["fail", "honesty", "preselected-consent", "a marketing or paid extra is switched on before the visitor chose it"]);
-  const shame = [...document.querySelectorAll("a, button")].find(el => /^no,? thanks,? i|i (don['’]t|do not) (want|like|need) (to )?(save|sav|better|discount|grow|free)|i hate |hayır,.*(istemiyorum|sevmiyorum|kaçırmak)/i.test(text(el)));
-  if (shame) out.push(["fail", "honesty", "confirmshaming", `"${text(shame)}"`]);
-  const bait = [...document.querySelectorAll("p, span, div, strong")].find(el => !el.children.length && /\b\d+ (people|others) (are )?(viewing|looking)|only \d+ left|şu an \d+ kişi|son \d+ ürün/i.test(text(el)));
-  if (bait) out.push(["warn", "honesty", "pressure-claim", `"${text(bait)}" must be true and live, or go`]);
   return out;
 }
 
@@ -73,7 +67,7 @@ try {
     const page = await browser.newPage(MOBILE);
     await open(page, url);
     await walk(page);
-    const found = [...await page.evaluate(readType, "phone"), ...await page.evaluate(readHonesty)];
+    const found = [...await page.evaluate(readType, "phone"), ...await page.evaluate(readLanguage)];
 
     // Which fonts really drew the headline? A second one means missing glyphs.
     const cdp = await page.context().newCDPSession(page);

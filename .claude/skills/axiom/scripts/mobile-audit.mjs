@@ -8,7 +8,7 @@
 // Exit: 0 clean (warnings allowed) | 1 failures | 2 usage
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { requirePlaywright, toUrl, parseArgs, open, walk, MOBILE, DESKTOP } from "./browser.mjs";
+import { addRules, requirePlaywright, toUrl, parseArgs, open, walk, MOBILE, DESKTOP } from "./browser.mjs";
 
 const args = parseArgs(process.argv.slice(2), ["json"]);
 if (!args._[0]) {
@@ -33,7 +33,7 @@ function overflow() {
 function collisions() {
   const items = [];
   for (const el of document.body.querySelectorAll("*")) {
-    if (el.closest("svg, script, style, noscript, [aria-hidden=true], [inert], select") || ![...el.childNodes].some(n => n.nodeType === 3 && n.data.trim())) continue;
+    if (!el.checkVisibility() || el.closest("svg, script, style, noscript, [aria-hidden=true], [inert], select") || ![...el.childNodes].some(n => n.nodeType === 3 && n.data.trim())) continue;
     const s = getComputedStyle(el);
     if (s.visibility === "hidden" || s.clipPath !== "none") continue;
     let faint = false, floating = false, cut = null;
@@ -174,6 +174,8 @@ const crash = async (page, where) => {
   if (over.length && !issues.some(i => i.id === "text-overlap")) add("fail", "text-overlap", `${where}: ${over.slice(0, 2).join("; ")}`);
   if (cut.length && !issues.some(i => i.id === "text-cut")) add("warn", "text-cut", `${where}: ${cut.slice(0, 3).join(", ")}; fine only if the crop is meant`);
 };
+// A page that lays itself out in script needs a moment after its size changed.
+const resize = async (page, size) => { await page.setViewportSize(size); await page.waitForTimeout(350); };
 const shoot = async (page, name, options = {}) => {
   if (!shots) return;
   const path = join(shots, `${name}.png`);
@@ -196,9 +198,21 @@ try {
       await shoot(phone, `mobile-screen-${i + 1}`);
     }
     await phone.evaluate(() => { scrollTo({ top: 0, behavior: "instant" }); for (const el of document.body.querySelectorAll("*")) if (getComputedStyle(el).position === "fixed") el.dataset.axiomHidden = el.style.visibility || " "; });
-    const hide = await phone.addStyleTag({ content: "[data-axiom-hidden]{visibility:hidden!important}" });
+    await addRules(phone, "[data-axiom-hidden]{visibility:hidden!important}");
     await shoot(phone, "mobile-full", { fullPage: true });
-    await hide.evaluate(node => node.remove());
+    await phone.evaluate(() => { document.adoptedStyleSheets = document.adoptedStyleSheets.slice(0, -1); });
+  }
+  // The first visit has browser bars: 664 of the 844px are left. Pages that shed
+  // things there tend to shed the one line that says what they are.
+  {
+    const words = () => phone.evaluate(() => { scrollTo({ top: 0, behavior: "instant" }); window.__axiomSeen = [...document.querySelectorAll("h1,h2,p,a,button,li,label,span,div")].filter(el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 1) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && (b => b.width > 1 && b.height > 1 && b.top < innerHeight && b.bottom > 0 && b.right > 0 && b.left < innerWidth)(el.getBoundingClientRect())); });
+    await words();
+    await resize(phone, { width: 390, height: 664 });
+    const gone = await phone.evaluate(() => window.__axiomSeen.filter(el => el.isConnected && !el.checkVisibility()).map(el => el.textContent.trim().replace(/\s+/g, " ")).filter(t => t.length > 11));
+    if (gone.length) add("warn", "hidden-by-browser-bars", `at 390x664, how phones open a link, this is gone: "${gone[0].slice(0, 60)}"`);
+    await phone.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await shoot(phone, "mobile-first-screen-bars");
+    await resize(phone, MOBILE.viewport);
   }
   // Sheets and menus are where the task gets finished, so open each one too.
   const panels = await phone.locator("dialog:not([open]), [popover]").count();
@@ -215,12 +229,12 @@ try {
     await phone.waitForTimeout(50);
   }
   for (const width of [320, 360, 430]) {
-    await phone.setViewportSize({ width, height: 780 });
+    await resize(phone, { width, height: 780 });
     const wide = await phone.evaluate(overflow);
     if (wide) { add("fail", "horizontal-overflow", wide); break; }
     if (width === 320) await crash(phone, "320px phone");
   }
-  await phone.setViewportSize({ width: 844, height: 390 });
+  await resize(phone, { width: 844, height: 390 });
   const wide = await phone.evaluate(overflow);
   if (wide) add("fail", "landscape-overflow", wide);
   await phone.evaluate(() => scrollTo(0, 0));
@@ -231,11 +245,11 @@ try {
     await shoot(desk, "desktop-first-screen");
     await walk(desk);
     await crash(desk, "desktop");
-    await desk.setViewportSize({ width: 820, height: 1100 });
+    await resize(desk, { width: 820, height: 1100 });
     await crash(desk, "820px tablet");
     await desk.evaluate(() => scrollTo(0, 0));
     await shoot(desk, "tablet-first-screen");
-    await desk.setViewportSize(DESKTOP.viewport);
+    await resize(desk, DESKTOP.viewport);
     await shoot(desk, "desktop-full", { fullPage: true });
   }
 } finally {

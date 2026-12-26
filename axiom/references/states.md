@@ -41,8 +41,10 @@ than the visitor (hard to cancel) is not this; it is the next section.
 - Ads or upsells dressed as content or as system messages
 - A paler, smaller or missing "decline"
 
-`craft-audit.mjs` finds the first three by wording. The rest is on you.
+`honesty-audit.mjs` catches many of these in the act; `honesty.md` says what to do instead.
 
 ## First use
-Let people do the real thing with sample content. Teach in place, once, when it
+Let people do the real thing with sample content. The sample leaves with their first own
+entry; if it stays, they order it. What could not be taken along is named in the summary and
+in the message that is sent, not only in a corner. Teach in place, once, when it
 matters. A tour of five tooltips means the screen did not explain itself.
