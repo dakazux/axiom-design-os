@@ -30,7 +30,8 @@ direction and the second with measurements plus your own eyes on screenshots.
 5. **Build at 390px first**, then widen (`references/mobile.md`,
    `references/craft-floor.md`, `references/states.md`). Real copy from the start.
 6. **Motion.** Use the `axiom-effect-research` skill. One signature, driven by the
-   thumb on phones. Start from its tested recipes.
+   thumb on phones and big enough to remember; the audit measures it. Start from its
+   tested recipes and one motion character.
 7. **Use it.** Before any gate, do the visitor's main task by touch in Playwright, at
    390px, start to finish, with a screenshot per step. Then do it badly: overshoot,
    skip a field, go back. Fix what made you pause (`references/critique.md`, part 0).

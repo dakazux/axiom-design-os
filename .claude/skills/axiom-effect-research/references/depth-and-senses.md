@@ -28,6 +28,7 @@ Add an optional `senses` object to an effect in `motion-spec.json`:
 - **See** always carries the full message alone. The others repeat it.
 - **Feel:** `navigator.vibrate(8)` on Android after a tap; nothing on iOS Safari.
   For things that land, lock or fail. Not for scrolling.
-- **Hear:** off until someone turns it on. Short, quiet, from the subject's own
+- **Hear:** `effects/sound.html`. No browser reports a wish for less sound, so it is off
+  until someone turns it on. Short, quiet, from the subject's own
   world. Never on load. Remember the choice.
 - **Says:** the live region text for screen readers. Often forgotten, needed most.

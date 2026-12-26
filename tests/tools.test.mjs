@@ -128,6 +128,23 @@ run("the example's whole booking works under every condition", async () => {
   assert.equal(r.code, 0, r.out);
 });
 
+run("the example's close-up keeps every part within reach", async () => {
+  const { MOBILE, requirePlaywright, toUrl } = await import("../.agents/skills/axiom/scripts/browser.mjs");
+  const browser = await requirePlaywright().launch();
+  try {
+    const page = await browser.newPage(MOBILE); await page.goto(await toUrl(join(WORKSHOP, "index.html")));
+    await page.locator(".mark[data-id=zincir]").tap(); await page.waitForTimeout(1000);
+    for (let i = 0; i < 9; i++) {
+      await page.locator("#next").tap(); await page.waitForTimeout(750);
+      const at = await page.locator(".mark[aria-pressed=true]").boundingBox(), floor = (await page.locator("#a-belirti").boundingBox()).y;
+      const id = await page.locator(".mark[aria-pressed=true]").getAttribute("data-id"), part = await page.locator(`#p-${id}`).boundingBox(), middle = part.x + part.width / 2;
+      assert.ok(at.x >= 0 && at.x + at.width <= 390 && at.y > 40 && at.y + at.height < floor, `ring of ${id}: ${JSON.stringify(at)}`);
+      assert.ok(middle > 110 && middle < 280, `${id} sits at ${middle}`);
+    }
+    await page.locator("#back").tap(); assert.equal(await page.locator("#ride").isVisible(), false);
+  } finally { await browser.close(); }
+});
+
 run("code audit finds what a reviewer would, and respects a reason", async () => {
   const dir = fresh();
   put(dir, "a.ts", "const x: any = 1;\nconsole.log(x);\neval(y);\nel.innerHTML = name;\nel.innerHTML = '';\n"); put(dir, "a.test.ts", "console.log(1)\n");

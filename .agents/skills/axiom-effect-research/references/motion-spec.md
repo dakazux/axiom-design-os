@@ -37,7 +37,12 @@ more than 10% off, on a scrubbed effect that runs on the clock, and on an effect
 that never appears. Drags driven by script cannot be compared; it asks you to
 check those by hand.
 
+With a signature that is scrolled, tapped or dragged, the audit also reports how much of
+the phone screen it moves. See `choreography.md` for the rest of what it measures.
+
 ## Timing defaults
+Generate them from the page's character with `motion.mjs`; this table is the fallback.
+
 | Interaction | Duration | Easing |
 |---|---|---|
 | Press down / release | 80ms / 300-450ms | ease-out / spring via `linear()` |

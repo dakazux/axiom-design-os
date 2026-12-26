@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crossing, second page</title>
+<!-- The other half of crossing.html. The picture must be in the first paint, or there is nothing to travel to:
+     rel=expect holds that paint until the element has been parsed. -->
+<link rel="expect" href="#text" blocking="render">
+<style>
+  @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+  ::view-transition-group(*) { animation-duration: var(--motion-scene, 420ms); animation-timing-function: var(--ease-between, cubic-bezier(0.5, 0, 0.1, 1)); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
+  ::view-transition-old(*), ::view-transition-new(*) { height: 100%; object-fit: cover; }
+  body { margin: 0; font: 18px/1.5 ui-serif, serif; background: #f1efe9; color: #1d1a16; }
+  article { display: none; scroll-margin-top: 100svh; } article:target, body:not(:has(:target)) article:first-of-type { display: block; }
+  i { display: block; height: 64svh; } p, a { margin: 0; padding: 20px; max-width: 30em; } a { display: inline-block; color: inherit; }
+  h1 { margin: 0; padding: 16px 20px 0; font-size: clamp(44px, 14vw, 90px); line-height: 1; font-weight: 500; }
+  #pot-a i { view-transition-name: pot-a; background: radial-gradient(120% 90% at 50% 110%, #3b5b63 60%, #9db8b8 61%); }
+  #pot-b i { view-transition-name: pot-b; background: radial-gradient(90% 120% at 50% 118%, #8e3f28 60%, #dba27c 61%); } #pot-c i { view-transition-name: pot-c; background: radial-gradient(150% 70% at 50% 106%, #2c2a27 60%, #b9b29f 61%); }
+</style>
+<div id="text"><article id="pot-a"><i></i><h1>Sea ash</h1><p>Runs where it is thick, so no two rims agree.</p></article><article id="pot-b"><i></i><h1>Iron red</h1><p>Brown until the last forty degrees.</p></article><article id="pot-c"><i></i><h1>Lamp black</h1><p>Two coats, or it turns to tea.</p></article></div>
+<a href="crossing.html">All three glazes</a>

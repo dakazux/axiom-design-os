@@ -22,6 +22,8 @@ Write this sheet before code, at most a screen long:
 | Phone navigation | shell card |
 | Images, and where they really come from | material card |
 | Signature motion and what the thumb does | signature card |
+| How it moves, in one word (`motion.mjs list`), and how heavy it is | subject notes |
+| Rhythm: one word per screen, e.g. loud, quiet, dense, work | copy, and the section below |
 | Type ratio | register, `typography.md` |
 | One step that is slow on purpose, or "none" | `states.md` |
 | What this page refuses to have | anti-reference |
@@ -37,6 +39,15 @@ plain, but it must be finished: every state, every edge, the confirmation too.
 
 If the dealt idea and the visitor's task pull apart, the task wins. An original control
 that is slower than a list is a poster, not an interface.
+
+## Rhythm
+Write the page as a row of words before it is a row of sections: `loud / quiet / dense /
+work / quiet`. No word twice in a row.
+- **One lead per screen.** One headline, picture or control. If two compete, one steps back.
+- **Quiet is made, not left over.** One sentence, set well, on a screen that holds nothing
+  else. It goes before the thing that matters, not between everything.
+- **Dense is allowed.** A price list at full strength reads as confidence after a quiet screen.
+- The motion audit prints how full each phone screen is and warns when all are alike.
 
 ## Type search
 1. Turn the type card into 3 physical properties (width, contrast, terminals).

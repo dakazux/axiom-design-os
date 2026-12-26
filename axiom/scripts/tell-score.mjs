@@ -47,7 +47,9 @@ const TELLS = {
   "staccato-copy": [28, 6, "staccato or 'not X, just Y' copy"],
   "numbered-labels": [29, 4, "01 / 02 / 03 section labels"],
   "stat-row": [30, 6, "round-number stat row"],
-  "logo-marquee": [31, 4, "endless marquee"]
+  "logo-marquee": [31, 4, "endless marquee"],
+  "cursor-follower": [32, 6, "decoration chasing the mouse"],
+  "grain-overlay": [33, 4, "film grain laid over the whole page"]
 };
 
 const VAGUE = "\\b(the )?future of\\b|supercharge|unleash|\\bunlock|\\belevate\\b|seamless|revolutioni[sz]|transform (your|the way)|\\b10x\\b|reimagin|redefin|all[- ]in[- ]one|next[- ]gen|ai[- ]powered|effortless|game[- ]?chang|\\bempower|streamline|where .+ meets|geleceğ(i|in)|dönüştür|yeniden tanımla|sınırları (zorla|aş)|potansiyelini|bir üst seviye|bir sonraki seviye|yenilikçi çözüm|kusursuz|hayallerini";
@@ -233,7 +235,31 @@ function detect({ VAGUE, STACCATO, SERIFS, SANS }) {
   if (numbered.length >= 3) hit("numbered-labels", numbered.slice(0, 4).map(text).join(" "));
   const available = leaves.find(el => /available for (work|hire|freelance|new projects)|currently accepting|yeni projelere açı/i.test(text(el)));
   if (available) hit("status-dot", `"${text(available)}"`);
+  const NOISE = /feTurbulence|noise|grain/i;
+  const grain = [...document.body.querySelectorAll("*"), document.body].flatMap(el => layers(el).map((s, i) => ({ el, s, i }))).find(({ el, s, i }) => {
+    if (s.pointerEvents !== "none" || !["fixed", "absolute"].includes(s.position)) return false;
+    const b = i ? { width: parseFloat(s.width), height: parseFloat(s.height) } : box(el);
+    return b.width >= innerWidth * 0.95 && b.height >= innerHeight * 0.95 && (NOISE.test(s.backgroundImage) || (!i && (el.matches("svg") ? el : el.querySelector("svg"))?.querySelector("feTurbulence")));
+  });
+  if (grain) hit("grain-overlay", name(grain.el));
   return found;
+}
+
+// Small or glowing things whose centre goes where the mouse goes. A label that
+// says what the pointer will do ("drag") has words in it and is not decoration.
+async function follower(page) {
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  const near = async (x, y) => {
+    await page.mouse.move(x - 40, y - 40); await page.mouse.move(x, y, { steps: 6 }); await page.waitForTimeout(700);
+    return page.evaluate(([x, y]) => [...document.body.querySelectorAll("*")].flatMap((el, i) => {
+      const s = getComputedStyle(el), b = el.getBoundingClientRect();
+      const chases = s.pointerEvents === "none" && ["fixed", "absolute"].includes(s.position) && b.width > 2 && !el.textContent.trim() && Math.hypot(b.left + b.width / 2 - x, b.top + b.height / 2 - y) < 24;
+      const spot = [s, getComputedStyle(el, "::before"), getComputedStyle(el, "::after")].some(l => { const m = l.backgroundImage.match(/radial-gradient\([^)]*? at (-?[\d.]+)px (-?[\d.]+)px/); return m && Math.hypot(+m[1] + b.left - x, +m[2] + b.top - y) < 24; });
+      return chases || spot ? [`${i}|<${el.tagName.toLowerCase()}${el.classList.length ? `.${el.classList[0]}` : ""}>`] : [];
+    }), [x, y]);
+  };
+  const first = await near(420, 300), second = await near(860, 520);
+  return first.find(k => second.includes(k))?.split("|")[1];
 }
 
 // Counts elements parked at opacity 0 + offset before anything has scrolled.
@@ -258,6 +284,8 @@ async function rendered(chromium) {
     const count = await page.evaluate(parked);
     await walk(page);
     const found = await page.evaluate(detect, { VAGUE, STACCATO, SERIFS, SANS });
+    const chaser = await follower(page).catch(() => null);
+    if (chaser) found["cursor-follower"] = `${chaser} follows the mouse and says nothing`;
     if (count >= 4) found["uniform-reveal"] = `${count} elements wait at opacity 0 with the same offset`;
     return found;
   } finally {
