@@ -54,7 +54,8 @@ thing in its new state, and so does the first screen when they scroll back up.
 
 **A tool still needs an opening.** An efficient first screen with no large line reads as
 settings. Build the first screen of *two* hands before anything else, real words and real
-type, look at them side by side at 390x664, and keep the one a stranger would stop for.
+type. `eyes.mjs openings` puts them side by side at 390x664 in random order; someone who
+did not build them says which one stops them. Take over what the loser did better.
 
 **No costume.** Worn paint, hazard stripes, plus-sign grids, stencils for "industrial";
 kraft paper and stamps for "handmade": that is a theme, not a subject. A material earns

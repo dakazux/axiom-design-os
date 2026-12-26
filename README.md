@@ -80,6 +80,7 @@ Or from a checkout, with `npm run axiom -- <command>`:
 | `access page.html --report acr.md` | draft conformance report, 55 WCAG 2.2 criteria |
 | `honesty page.html --report honesty.md` | dark patterns caught in the act, and the EU rule each one touches |
 | `rehearse task.json a.html b.html` | one task under six conditions, variants compared |
+| `eyes openings a.html b.html --question "..."`, `eyes review page.html` | two looks by someone who did not build it; `gate --strict` stays closed without them |
 | `listen page.html --do "button:Add; press"` | walk the page by ear: only what a screen reader would be told |
 | `deal --register cinematic` | three directions to choose from |
 | `color build --seed "#1f6f5c"` | one colour in, a checked token system out |

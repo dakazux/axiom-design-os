@@ -25,26 +25,30 @@ direction and the second with measurements plus your own eyes on screenshots.
    gives three hands. The register is the YOĞUNLUK line of the Design Read: choose it
    first and deal once. First write the visitor's
    question and three ways to answer it, then pick a hand and turn it into a direction
-   (`references/directions.md`). Look at two openings before building the rest. An existing brand overrides any card.
+   (`references/directions.md`). An existing brand overrides any card.
    Tokens: `color.mjs build` (`references/color-system.md`); scale and leading:
    `references/typography.md`.
-5. **Build at 390px first**, then widen (`references/mobile.md`,
+5. **Two openings.** Build only the first phone screen for two of the hands, with real words
+   and type. `eyes.mjs openings a.html b.html --question "..."`; someone who did not build
+   them chooses.
+6. **Build at 390px first**, then widen (`references/mobile.md`,
    `references/craft-floor.md`, `references/states.md`). Real copy from the start.
-6. **Motion.** Use the `axiom-effect-research` skill. One signature, driven by the
+7. **Motion.** Use the `axiom-effect-research` skill. One signature, driven by the
    thumb on phones and big enough to remember; the audit measures it. Start from its
    tested recipes and one motion character.
-7. **Use it.** Before any gate, do the visitor's main task by touch in Playwright, at
+8. **Use it.** Before any gate, do the visitor's main task by touch in Playwright, at
    390px, start to finish, with a screenshot per step. Then do it badly: overshoot,
    skip a field, go back. Fix what made you pause (`references/critique.md`, part 0).
-8. **Gate.** `node $AXIOM/scripts/gate.mjs <file|url> --spec motion-spec.json --tokens tokens.css`
+9. **Gate.** `node $AXIOM/scripts/gate.mjs <file|url> --spec motion-spec.json --tokens tokens.css`
    reports a profile (tell, hand, craft, access, honest, colour, speed, motion) and saves
    screenshots. Add `--src <folder>` for the code, `--task task.json` for a rehearsal,
    `--strict` to prove no step was skipped.
-9. **Critique.** Open every screenshot and follow `references/critique.md`.
-   Fix, then return to 8. At least one full round, always.
-10. **Security.** Fill the table in `references/owasp-2025-checklist.md`. A static
+10. **Critique.** Open every screenshot and follow `references/critique.md`. Then
+   `eyes.mjs review <page>` prints the task for a reviewer who did not build it. Fix what
+   they name, return to 9, ask again. Three rounds at most; then the user decides.
+11. **Security.** Fill the table in `references/owasp-2025-checklist.md`. A static
    page may answer most rows with `out-of-scope` and a reason. No empty cells.
-11. **Memory.** Record what was decided and what it rests on
+12. **Memory.** Record what was decided and what it rests on
     (`references/memory-schema.md`).
 
 ## Read only when it applies
@@ -63,7 +67,7 @@ direction and the second with measurements plus your own eyes on screenshots.
 | prices, trials, consent, scarcity, or a client who wants a countdown | `references/honesty.md` |
 | open questions about users, or a variant to rehearse | `references/research.md` |
 
-Audit of an existing page: 1, 2, 7, 8, 9, then fix what they show. No deal unless
+Audit of an existing page: 1, 2, 8, 9, 10, then fix what they show. No deal unless
 a redesign was asked for.
 
 ## Gate
@@ -85,6 +89,8 @@ means *not verified*, so say that rather than "passed".
 
 ## Done means
 
-Gate open, one critique round recorded, OWASP table full, memory written. Tell
+`gate.mjs --strict` open: Design Read, OWASP table, memory, an outside choice between two
+openings and an outside review with Idea and Type at 2. Never sign for the reviewer. If you
+cannot start one, ask the user to look; if nobody can, the gate stays closed and you say so. Tell
 the user the score, what the critique changed, what stays unverified (iOS Safari
 and real devices, unless you used one), and which content is placeholder.

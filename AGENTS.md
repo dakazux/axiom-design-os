@@ -17,8 +17,8 @@
 
 ## Definition of done
 Tell Score <15, craft-floor checklist complete, every row of the gate profile clean,
-one critique round on real screenshots, OWASP table filled, and a memory record
-written.
+an outside choice between two openings, an outside review that would ship it
+(`eyes.mjs`), OWASP table filled, and a memory record written.
 
 ## Working on this repository
 Edit `.agents/skills/` only, then `npm run sync` and `npm test`.

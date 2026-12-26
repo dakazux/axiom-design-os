@@ -1,4 +1,21 @@
-# Blind comparison, December 2026
+# Blind comparisons, December 2026
+
+- **Round 1:** AXIOM 2.2.0 against superpowers 7.1.0. Lost, five verdicts to one.
+- **Round 2:** 2.4.0. The plan below was committed before the first page was built.
+
+## Round 2: the plan
+Three sides: AXIOM 2.4.0 alone, superpowers 7.1.0 alone, both together. Two new briefs that
+neither kit has seen: a Turkish knife maker (choose a knife, order it) and an English paper
+conservator (trust them, ask for an estimate). Unlike round 1, neither is a booking tool. One attempt per page,
+same model, and every side may now start fresh agents where its instructions ask for a reviewer.
+
+Three judges, shuffled letters, told nothing. Each ranks the three pages of each brief without ties. What counts:
+1. AXIOM against superpowers: six pairings. Better means at least five.
+2. Both against superpowers alone: six pairings, same rule. Four is a draw in all but name.
+
+Whatever comes out is published here.
+
+# Round 1
 
 AXIOM 2.2.0 against [superpowers](https://github.com/obra/superpowers) 7.1.0.
 **AXIOM lost: five of six verdicts went to the other side.**
@@ -64,6 +81,9 @@ The changes are in 2.3.0. They have **not** been measured in a second round. Unt
 the record.
 
 ## Limits
+Builders on both sides were told not to start other agents and to review their own work. Both kits
+ask for a separate reviewer, so neither was used at full strength.
+
 Two briefs, one attempt each, one model family for builders and judges. The builders worked inside this repository
 and could see its short project rules, the superpowers side too. Agents are not visitors, Chromium is not an iPhone. A
 different pair of briefs could turn out differently.

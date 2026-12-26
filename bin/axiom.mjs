@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."), source = join(root, ".agents/skills");
 const [command, ...rest] = process.argv.slice(2);
-const S = "axiom/scripts/", SCRIPTS = { gate: `${S}gate.mjs`, tell: `${S}tell-score.mjs`, mobile: `${S}mobile-audit.mjs`, craft: `${S}craft-audit.mjs`, access: `${S}access-audit.mjs`, honesty: `${S}honesty-audit.mjs`, vitals: `${S}vitals-audit.mjs`, code: `${S}code-audit.mjs`, color: `${S}color.mjs`, tokens: `${S}tokens.mjs`, deal: `${S}deal.mjs`, memory: `${S}memory.mjs`, rehearse: `${S}rehearse.mjs`, listen: `${S}listen.mjs`, motion: "axiom-effect-research/scripts/motion-audit.mjs", character: "axiom-effect-research/scripts/motion.mjs", skills: "axiom-gatekeeper/scripts/skill-audit.mjs" };
+const S = "axiom/scripts/", SCRIPTS = { gate: `${S}gate.mjs`, tell: `${S}tell-score.mjs`, mobile: `${S}mobile-audit.mjs`, craft: `${S}craft-audit.mjs`, access: `${S}access-audit.mjs`, honesty: `${S}honesty-audit.mjs`, vitals: `${S}vitals-audit.mjs`, code: `${S}code-audit.mjs`, color: `${S}color.mjs`, tokens: `${S}tokens.mjs`, deal: `${S}deal.mjs`, memory: `${S}memory.mjs`, rehearse: `${S}rehearse.mjs`, listen: `${S}listen.mjs`, eyes: `${S}eyes.mjs`, motion: "axiom-effect-research/scripts/motion-audit.mjs", character: "axiom-effect-research/scripts/motion.mjs", skills: "axiom-gatekeeper/scripts/skill-audit.mjs" };
 
 if (command === "init") {
   const has = f => rest.includes(f), dry = has("--dry"), did = [], left = [];

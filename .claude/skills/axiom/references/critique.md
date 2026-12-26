@@ -3,9 +3,9 @@
 The scripts catch known faults. They cannot see that a page is dull. Open every
 file the gate saved (`.axiom/shots/`), phone first, and answer in writing.
 
-Best done by someone who did not build it: the `axiom-design-review` agent if it is
-installed, or any subagent given only the screenshots, the gate output, the Design
-Read and this file. Not your reasoning.
+First you, then someone who did not build it: `eyes.mjs review <page>` prints exactly what to
+give them, the `axiom-design-review` agent if it is installed, or any fresh agent or person.
+Not your reasoning. Their answer goes into `.axiom/review.json` word for word.
 
 ## 0. Use it
 From the walk through the main task, answer:
@@ -49,11 +49,12 @@ No job: delete.
 | Use | Was the main task quick, precise and finished properly? |
 
 0 absent, 1 ordinary, 2 someone would screenshot it. Pass: 11 of 16, no zeros.
-Idea and Type need a 2. First drafts usually land at 7-9. If yours scored 14, look again.
+Idea and Type need a 2, and "machine-made" a plain no. First drafts usually land at 7-9. If yours scored 14, look again.
 
 A tell score of 0 is no argument here. In our own blind comparison, pages that scored 0 and
-4 were still called "a little machine-made" by people who only looked. Builders who judged
-themselves missed all of it: find someone else to do this part.
+4 were still called "a little machine-made" by judges who only looked. One builder had
+noticed: it gave its own type a 1, wrote "not a poster by itself", added up 14 of 16 and
+shipped. Seeing a flaw and passing anyway is why your own score does not open the gate.
 
 ## 3. Predict: what will go wrong
 For the main task, one thumb, first visit: where does the person hesitate, what will

@@ -181,7 +181,7 @@ run("strict gate asks for the papers", async () => {
   const dir = fresh(); cpSync(WORKSHOP, join(dir, "w"), { recursive: true });
   const papers = async () => (await node(dir, join(A, "gate.mjs"), "w/index.html", "--strict", "--spec", "w/motion-spec.json", "--report", "r.json")).out.match(/^Papers: .*(\n {2}FAIL.*)*/m)[0];
   assert.match(await papers(), /3 failures/);
-  assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(dir, "r.json"), "utf8")).profile), ["tell", "hand", "craft", "access", "honest", "papers", "speed", "motion"]);
+  assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(dir, "r.json"), "utf8")).profile), ["tell", "hand", "craft", "access", "honest", "papers", "eyes", "speed", "motion"]);
 });
 
 run("the example passes the keyboard walk and axe-core", async () => {
