@@ -162,3 +162,65 @@ run("relief: draws, answers the finger, then sleeps", async () => {
   assert.equal(await page.evaluate(() => window.draws), settled, "loop must sleep");
   assert.deepEqual(errors, []);
 });
+
+run("camera: travels, rests at each stop, plain drawing when motion is reduced", async () => {
+  const { page, shot, errors } = await phone("camera");
+  const zoom = () => page.locator(".stage svg").evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
+  const start = await page.locator(".story").evaluate(el => el.offsetTop), go = part => scroll(page, start + 844 * 4.2 * part);
+  await go(0); assert.equal(await zoom(), 1);
+  await go(0.27); const a = await zoom(); await go(0.36); assert.equal(await zoom(), a, "a rest is a rest"); assert.ok(a > 3); await shot("first");
+  const shown = n => page.locator("li").nth(n).evaluate(el => getComputedStyle(el).clipPath);
+  assert.match(await shown(0), /^inset\(0(%|px)[ 0px]*\)$/); assert.match(await shown(1), /100%/);
+  await go(0.95); await shot("last"); assert.match(await shown(2), /^inset\(0(%|px)[ 0px]*\)$/);
+  const calm = await phone("camera", { reducedMotion: "reduce" });
+  assert.equal(await calm.page.locator(".stage").evaluate(el => getComputedStyle(el).position), "static");
+  assert.deepEqual(errors, []);
+});
+
+run("headline: set within 900ms, marks above İ survive, lines part with scroll", async () => {
+  const { page, shot } = await phone("headline");
+  const ends = await page.locator(".mask > span").evaluateAll(els => els.map(el => el.getAnimations()[0]?.effect.getComputedTiming().endTime ?? 0));
+  assert.ok(Math.max(...ends) <= 900, String(ends));
+  await page.waitForTimeout(900);
+  assert.equal((await page.locator("h1").textContent()).replace(/\s+/g, " ").trim(), "İki kez ölç, bir kez");
+  const room = await page.locator(".mask").first().evaluate(el => { const r = document.createRange(); r.selectNodeContents(el); return parseFloat(getComputedStyle(el).paddingTop) / parseFloat(getComputedStyle(el).fontSize); });
+  assert.ok(room >= 0.2, "mask must be taller than the line");
+  const x = n => page.locator(".line").nth(n).evaluate(el => new DOMMatrix(getComputedStyle(el).transform).e);
+  assert.equal(await x(0), 0); await scroll(page, 300); await shot("parting");
+  assert.ok(await x(0) < -30 && await x(1) > 30);
+});
+
+run("crossing: the tapped picture is carried to a real second page", async () => {
+  const { page } = await phone("crossing");
+  await page.addInitScript(() => addEventListener("pagereveal", e => { window.carried = !!e.viewTransition; e.viewTransition?.ready.then(() => { window.moved = document.getAnimations().filter(a => /group\(pot-b\)/.test(a.effect.pseudoElement)).length; }).catch(() => {}); }));
+  await page.locator("#b").tap(); await page.waitForURL(/crossing-2/); await page.waitForTimeout(700);
+  assert.equal(await page.evaluate(() => window.carried), true); assert.ok(await page.evaluate(() => window.moved) >= 1);
+  assert.equal(await page.locator("h1:visible").textContent(), "Iron red");
+  await page.goBack(); await page.waitForTimeout(300); assert.equal(await page.locator("h1").textContent(), "Three glazes");
+});
+
+run("grains: answer the finger, go home, sleep; plain text when motion is reduced", async () => {
+  const { page, drag, errors, shot } = await phone("grains");
+  await page.evaluate(() => { window.clears = 0; const c = CanvasRenderingContext2D.prototype.clearRect; CanvasRenderingContext2D.prototype.clearRect = function (...a) { window.clears++; return c.apply(this, a); }; });
+  const ink = () => page.evaluate(() => { const c = document.querySelector("canvas"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4000) n = (n * 31 + d[i]) % 1e9; return n; });
+  const before = await ink();
+  await drag([70, 370], [320, 385], { steps: 10, hold: true }); await shot("ploughed");
+  assert.notEqual(await ink(), before); assert.ok(await page.evaluate(() => window.clears) > 0);
+  await page.evaluate(() => document.querySelector("canvas").dispatchEvent(new PointerEvent("pointerup")));
+  await page.waitForFunction(() => { const n = window.clears; return new Promise(r => setTimeout(() => r(window.clears === n), 300)); }, null, { timeout: 8000 });
+  assert.equal(await page.locator("h1").textContent(), "Salt");
+  const calm = await phone("grains", { reducedMotion: "reduce" });
+  assert.equal(await calm.page.locator("canvas").count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+run("sound: silent until asked, remembered, always visible too", async () => {
+  const { page, errors } = await phone("sound");
+  await page.evaluate(() => { window.notes = 0; const s = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...a) { window.notes++; return s.apply(this, a); }; });
+  const notes = () => page.evaluate(() => window.notes);
+  await page.locator("[data-play=refuse]").tap();
+  assert.equal(await notes(), 0); assert.equal(await page.locator("#said").textContent(), "That date is taken.");
+  await page.locator("#sound").tap(); await page.locator("[data-play=tick]").tap(); assert.ok(await notes() >= 2);
+  await page.reload(); assert.equal(await page.locator("#sound").getAttribute("aria-pressed"), "true");
+  assert.deepEqual(errors, []);
+});

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sound</title>
+<!-- SOUND. Three short sounds, made in the browser, no files. Support, never the signature.
+     - Silent until someone asks, and the choice is remembered. There is no "reduced sound" setting in any
+       browser to read, so the switch on the page is the only way to know.
+     - The same events are always visible too. Sound repeats a message, it never carries one alone.
+     Take the mechanics, not the look: the styling here is deliberately plain. -->
+<style>
+  body { margin: 0; min-height: 100svh; display: grid; align-content: end; gap: 12px; padding: 20px; box-sizing: border-box; font: 18px/1.4 ui-serif, serif; background: #d9dccf; color: #1c2116; }
+  button { font: inherit; min-height: 56px; border: 1px solid; border-radius: 0; background: none; color: inherit; text-align: left; padding: 0 16px; touch-action: manipulation; }
+  button:active { background: #1c2116; color: #d9dccf; } [aria-pressed=true] { background: #1c2116; color: #d9dccf; } button:focus-visible { outline: 3px solid #1c2116; outline-offset: 3px; }
+</style>
+<p id="said" role="status">Nothing has happened yet.</p>
+<button type="button" data-play="tick" data-says="One added.">Add one</button>
+<button type="button" data-play="settle" data-says="Saved.">Save</button>
+<button type="button" data-play="refuse" data-says="That date is taken.">Pick a taken date</button>
+<button type="button" id="sound" aria-pressed="false">Sound</button>
+<script>
+{
+  const toggle = document.querySelector("#sound"), said = document.querySelector("#said"), KEY = "sound";
+  let audio, on = false; try { on = localStorage.getItem(KEY) === "on"; } catch {}
+  // A knock: a pitch that drops while it fades. from/to in Hz, all under a quarter second and quiet.
+  const knock = (from, to, time, at = 0, loud = 0.12) => {
+    const t = audio.currentTime + at, o = audio.createOscillator(), g = audio.createGain();
+    o.type = "triangle"; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + time);
+    g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(0.0001, t + time); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + time);
+  };
+  const SOUNDS = { tick: () => knock(1500, 700, 0.035), settle: () => { knock(420, 210, 0.09); knock(630, 600, 0.16, 0.07, 0.07); }, refuse: () => { knock(170, 120, 0.1); knock(170, 110, 0.12, 0.12); } };
+  const play = name => { if (!on) return; audio ??= new AudioContext(); audio.resume(); SOUNDS[name](); };
+  const show = () => toggle.setAttribute("aria-pressed", on); show();
+  toggle.addEventListener("click", () => { on = !on; show(); try { localStorage.setItem(KEY, on ? "on" : "off"); } catch {} play("settle"); });
+  for (const b of document.querySelectorAll("[data-play]")) b.addEventListener("click", () => { said.textContent = b.dataset.says; play(b.dataset.play); });
+}
+</script>

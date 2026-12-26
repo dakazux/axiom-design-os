@@ -79,6 +79,10 @@ const DECK = {
     ["deck", "ci", "effects/deck.html: cards thrown by hand."],
     ["relief", "cm", "effects/relief.html: a surface lit by the finger."],
     ["sheet", "im", "effects/sheet.html: detail arrives from below and is dismissed with a flick."],
+    ["camera", "cei", "effects/camera.html: one large drawing; scrolling carries the viewpoint to each part."],
+    ["headline", "ce", "effects/headline.html: the sentence itself moves, set line by line and pulled apart by the thumb."],
+    ["crossing", "eim", "effects/crossing.html: the tapped picture travels to the next page, a real page with its own address."],
+    ["grains", "ci", "effects/grains.html: a word of loose matter the finger ploughs through. Only if the subject is many small things."],
     ["own", "cei", "No recipe. Name one physical behaviour of the subject (it folds, pours, clicks, dries) and build that."],
     ["press-only", "me", "effects/press.html on controls and nothing else. Stillness is the signature; the type has to earn it."]
   ],

@@ -34,6 +34,18 @@ These are starting values. Small x-height wants less, light text on dark more.
 - `hyphens: auto` needs the right `lang`. Real quotes for the language.
 - Track large text in slightly, small capitals out. Never track lowercase text out.
 
+- `text-box: trim-both cap alphabetic` removes the hidden space above and below a line,
+  so padding is what you see. Check `Ğ`, `İ`, `Ş`: their marks now stand outside the box.
+- `hanging-punctuation: first last` works in Safari only. Elsewhere pull an opening
+  quote out with a small negative `text-indent`.
+- Large round and slanted letters look indented. Move the headline left by eye, 2-6px.
+
+## One contrast, turned up
+Pick the axis that carries the hierarchy: size, weight (300 against 900), width (narrow
+against wide) or case. Push that one until it is obvious and leave the others alone.
+Three mild contrasts read as indecision. Same face at one weight is fine if size or
+space does the work. Outlined text is an effect, not an axis.
+
 ## Loading
 - WOFF2, self-hosted, subset to the languages used. Two families, 120KB.
 - Variable font from three weights up, or if an axis moves. Otherwise static files.

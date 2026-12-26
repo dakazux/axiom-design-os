@@ -60,7 +60,7 @@ Then ask for a page, or call `/axiom`.
 | craft | type, language, honesty |
 | access | keyboard, focus, names, text spacing (WCAG 2.2) |
 | speed | LCP, INP, CLS, page weight on a slow phone |
-| motion | frame rate, reduced motion, the motion spec |
+| motion | frame rate, reduced motion, the motion spec, and whether the signature is big enough to notice |
 | colour, code, task, papers | with `--tokens`, `--src`, `--task`, `--strict` |
 
 ## Use the scripts alone
@@ -78,6 +78,7 @@ Or from a checkout, with `npm run axiom -- <command>`:
 | `rehearse task.json a.html b.html` | one task under six conditions, variants compared |
 | `deal --register cinematic` | three directions to choose from |
 | `color build --seed "#1f6f5c"` | one colour in, a checked token system out |
+| `character build --character mechanical` | one character in, durations, curves and a spring out, for CSS and GSAP |
 | `tokens export`, `css`, `check`, `drift` | DTCG in and out, retired tokens, Figma drift |
 | `memory recall brand.accent` | design decisions: what rests on what |
 | `skills inventory`, `lock`, `check` | which agent skills are here, and did they change? |
@@ -88,7 +89,8 @@ Tell Score: under 15 passes, 15-30 asks for a refactor, over 30 blocks.
 
 [`examples/workshop/`](examples/workshop/index.html) is a page an agent built with
 these skills from a short brief: a bicycle repair shop whose price list is the
-bicycle. Tap the part that hurts, it fails in the drawing, and the price appears.
+bicycle. Tap the part that hurts: the drawing comes closer, the part fails, and the
+price appears beside it.
 The shop, address, phone and prices are fictional; bookings stay in the browser.
 
 ## Effects
@@ -105,6 +107,11 @@ Open these files in a browser, ideally on a phone.
 | [deck](.agents/skills/axiom-effect-research/effects/deck.html) | throw cards |
 | [scrub](.agents/skills/axiom-effect-research/effects/scrub.html) | turn an object, with inertia |
 | [relief](.agents/skills/axiom-effect-research/effects/relief.html) | move the light over a pressed surface (WebGL) |
+| [camera](.agents/skills/axiom-effect-research/effects/camera.html) | scroll through one large drawing, part by part |
+| [headline](.agents/skills/axiom-effect-research/effects/headline.html) | pull a sentence apart, line by line |
+| [crossing](.agents/skills/axiom-effect-research/effects/crossing.html) | tap a picture and it travels to the next page, without JavaScript |
+| [grains](.agents/skills/axiom-effect-research/effects/grains.html) | plough through a word made of 4,000 grains |
+| [sound](.agents/skills/axiom-effect-research/effects/sound.html) | hear a tap, only if asked for |
 | [press](.agents/skills/axiom-effect-research/effects/press.html) | feel a button give and spring back |
 
 ## Knowledge, loaded only when needed

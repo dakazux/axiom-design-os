@@ -48,6 +48,9 @@ first scan drops to `partial` and the missing item is named explicitly.
 | Page transition | 300–400ms | ease-in-out |
 | Scroll reveal | 400–600ms | ease-out, stagger 40–80ms |
 
+These are house defaults. A page with its own character takes its numbers from
+`motion.mjs` in the effect skill and uses the names everywhere.
+
 ## Rule: ONE signature motion
 "Fade-and-rise on every section" is a tell. A page has one signature motion.
 

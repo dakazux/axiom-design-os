@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grains</title>
+<!-- GRAINS. A word made of loose matter: the finger ploughs through it, it creeps back, scrolling makes it slump.
+     Use it only where the subject really is many small things: salt, seeds, votes, stars, readings. Then one grain
+     can be one record. Anywhere else it is a screensaver.
+     - The h1 stays real text and is only made transparent once the canvas has drawn it.
+     - The loop sleeps when nothing moves. Reduced motion never starts it.
+     Take the mechanics, not the look: the styling here is deliberately plain. -->
+<style>
+  body { margin: 0; font: 18px/1.5 ui-serif, serif; background: #2d3a4a; color: #f5f3ee; overflow-x: clip; }
+  .bed { position: relative; height: 88svh; display: grid; align-content: center; }
+  h1 { margin: 0; text-align: center; font: 800 min(38vw, 60svh)/1 ui-sans-serif, sans-serif; letter-spacing: -0.04em; }
+  .drawn h1 { color: transparent; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+  main { padding: 0 20px 80svh; max-width: 32em; }
+</style>
+<div class="bed"><h1>Salt</h1></div>
+<main><p>Drag a finger through it. Scroll, and it slides off the slope.</p><p>Four thousand grains, about as many as you leave on the table at dinner.</p></main>
+<script>
+{
+  const bed = document.querySelector(".bed"), h1 = bed.querySelector("h1"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const canvas = document.createElement("canvas"), c = canvas.getContext("2d"), COUNT = 4000, SIZE = 1.9, REACH = 46;
+  let x, y, vx, vy, hx, hy, heft, w = 0, h = 0, finger = null, slump = 0, awake = 0;
+  canvas.setAttribute("aria-hidden", "true");
+  function lay() { // where every grain belongs: sample the real heading, font and all
+    const d = Math.min(2, devicePixelRatio), r = h1.getBoundingClientRect(), b = bed.getBoundingClientRect(), s = getComputedStyle(h1);
+    w = b.width; h = b.height; canvas.width = w * d; canvas.height = h * d; c.setTransform(d, 0, 0, d, 0, 0);
+    const mould = new OffscreenCanvas(w, h), m = mould.getContext("2d", { willReadFrequently: true });
+    m.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; if ("letterSpacing" in m) m.letterSpacing = s.letterSpacing; m.textAlign = "center"; m.textBaseline = "alphabetic";
+    const t = m.measureText(h1.textContent); m.fillText(h1.textContent, w / 2, r.top - b.top + (r.height + t.fontBoundingBoxAscent - t.fontBoundingBoxDescent) / 2);
+    const ink = m.getImageData(0, 0, w, h).data, wide = Math.floor(w), spots = [];
+    for (let i = 3; i < ink.length; i += 4) if (ink[i] > 120) spots.push((i - 3) / 4);
+    if (!spots.length) return false;
+    [x, y, vx, vy, hx, hy, heft] = Array.from({ length: 7 }, () => new Float32Array(COUNT));
+    for (let i = 0; i < COUNT; i++) { const p = spots[Math.random() * spots.length | 0]; x[i] = hx[i] = p % wide + Math.random(); y[i] = hy[i] = (p / wide | 0) + Math.random(); heft[i] = 0.5 + Math.random(); }
+    return true;
+  }
+  function draw() { c.clearRect(0, 0, w, h); c.fillStyle = getComputedStyle(bed).color; for (let i = 0; i < COUNT; i++) c.fillRect(x[i], y[i], SIZE * heft[i], SIZE * heft[i]); }
+  function step() {
+    let busy = 0;
+    for (let i = 0; i < COUNT; i++) {
+      const down = slump * heft[i] * (1.2 - hy[i] / h) * h * 0.9; // light grains lag, the top slides furthest
+      vx[i] += (hx[i] + slump * (heft[i] - 1) * 90 - x[i]) * 0.028; vy[i] += (Math.min(h - 3, hy[i] + down) - y[i]) * 0.028;
+      if (finger) { const dx = x[i] - finger.x, dy = y[i] - finger.y, q = dx * dx + dy * dy; if (q < REACH * REACH) { const a = Math.sqrt(q) || 1, push = (1 - a / REACH) * 5 / heft[i]; vx[i] += dx / a * push + finger.vx * 0.05; vy[i] += dy / a * push + finger.vy * 0.05; } }
+      vx[i] *= 0.82; vy[i] *= 0.82; x[i] += vx[i]; y[i] += vy[i];
+      busy = Math.max(busy, Math.abs(vx[i]) + Math.abs(vy[i]));
+    }
+    draw(); awake = busy > 0.04 || finger ? requestAnimationFrame(step) : 0;
+  }
+  const wake = () => { if (!awake && !document.hidden) awake = requestAnimationFrame(step); };
+  const move = e => { const b = canvas.getBoundingClientRect(), nx = e.clientX - b.left, ny = e.clientY - b.top; finger = { x: nx, y: ny, vx: finger ? nx - finger.x : 0, vy: finger ? ny - finger.y : 0 }; wake(); };
+  const lift = () => { finger = null; wake(); };
+  canvas.addEventListener("pointerdown", move); canvas.addEventListener("pointermove", e => { if (finger || e.pointerType === "mouse") move(e); });
+  for (const end of ["pointerup", "pointercancel", "pointerleave"]) canvas.addEventListener(end, lift);
+  addEventListener("scroll", () => { if (!x) return; const next = Math.min(1, Math.max(0, scrollY / h)); if (next !== slump) { slump = next; wake(); } }, { passive: true });
+  function start() {
+    cancelAnimationFrame(awake); awake = 0;
+    const on = !calm.matches && lay(); bed.classList.toggle("drawn", on);
+    if (on) { bed.append(canvas); draw(); } else canvas.remove();
+  }
+  document.fonts.ready.then(start); calm.addEventListener("change", start);
+  let width = innerWidth; addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; start(); } }); // toolbars change the height only
+}
+</script>

@@ -1,4 +1,4 @@
-# AI Design Tells: 31 items, 0-100 Tell Score
+# AI Design Tells: 33 items, 0-100 Tell Score
 
 Lower is better. The score counts recognisable defaults; it does not measure
 beauty. A blank page scores 0. That is why `critique.md` comes after it.
@@ -24,8 +24,8 @@ beauty. A blank page scores 0. That is why `critique.md` comes after it.
 | 12 | `violet-gradient` `gradient-text` `card-trio` `neon-dark` `cream-terracotta` |
 | 10 | `glow-cta` |
 | 8 | `violet-accent` `emoji-icon` `centered-hero` `eyebrow` `uniform-reveal` `vague-headline` |
-| 6 | `glass` `soft-shadow` `pill-badge` `accent-word` `bento` `pill-nav` `stock-serif` `italic-serif` `default-face` `staccato-copy` `stat-row` |
-| 4 | `status-dot` `cream-ground` `pure-black` `single-radius` `numbered-labels` `logo-marquee` |
+| 6 | `glass` `soft-shadow` `pill-badge` `accent-word` `bento` `pill-nav` `stock-serif` `italic-serif` `default-face` `staccato-copy` `stat-row` `cursor-follower` |
+| 4 | `status-dot` `cream-ground` `pure-black` `single-radius` `numbered-labels` `logo-marquee` `grain-overlay` |
 
 Judged by eye, not by script: 9, 16, 23, 24. The Severity column below is the
 original 1-5 impression; the table above is what the script uses.
@@ -82,6 +82,10 @@ Added from reading generated pages, not from a survey. Treat as provisional.
 | 29 | 01 / 02 / 03 labels on sections that have no order | 2 | Warn | Number only real sequences |
 | 30 | Row of round-number stats ("10k+ users, 99.9%, 24/7") | 3 | Warn | One true number, with its source |
 | 31 | Endless logo marquee | 2 | Warn | A still list, or nothing |
+| 32 | Dot, ring or spotlight chasing the mouse | 3 | Warn | The system cursor, or a label naming the action ("drag") |
+| 33 | Film grain over the whole page | 2 | Warn | Texture on the one thing that is made of it |
+
+32 and 33 come from "make it look premium" lists. One of them alone still passes.
 
 ## Waivers
 `--waive id:reason` keeps a finding visible but out of the score. For facts the

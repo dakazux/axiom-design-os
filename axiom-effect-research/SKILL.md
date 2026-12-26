@@ -16,11 +16,13 @@ what the spec says.
    plays at people feels like a template.
 3. **Recipe.** Pick from `references/effects.md`. Each file in `effects/` works alone
    and is tested with touch. Take the mechanics and restyle everything visible.
-4. **Spec.** Fill `motion-spec.json` before code (`references/motion-spec.md`).
-5. **Stack.** Lowest step that can express it (`references/stack-ladder.md`,
+4. **Character and score.** `node scripts/motion.mjs build` for durations, curves and
+   spring; then list what moves when (`references/choreography.md`).
+5. **Spec.** Fill `motion-spec.json` before code (`references/motion-spec.md`).
+6. **Stack.** Lowest step that can express it (`references/stack-ladder.md`,
    `references/integration.md`).
-6. **Audit.** `node scripts/motion-audit.mjs <file|url> --spec motion-spec.json`
-7. **Look.** Screenshot the middle of the motion, not only its ends. A good effect
+7. **Audit.** `node scripts/motion-audit.mjs <file|url> --spec motion-spec.json`
+8. **Look.** Screenshot the middle of the motion, not only its ends. A good effect
    is composed at every frame.
 
 Layers, parallax, sound or haptics: `references/depth-and-senses.md`.
@@ -38,5 +40,5 @@ each section is not a signature, it is the absence of one.
 - Everything interruptible. A new touch wins over a running animation.
 
 ## Done means
-Spec complete, audit without failures, exactly one signature, middle frame looked
+Spec complete, audit without failures, no unexplained `signature-quiet`, exactly one signature, middle frame looked
 at. Emulation is not a phone: report iOS Safari as untested unless it was tested.

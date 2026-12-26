@@ -16,16 +16,41 @@
 
   /* ---------- bike ---------- */
   // x, y in the drawing's own units; the marks sit on it in percent.
-  const spots = [["on-lastik", -169, -385], ["fren", -216, -262], ["jant", -58, -318], ["gidon", -272, -238], ["pedal", -84, -132], ["zincir", -118, -62], ["sele", -284, -112], ["vites", -64, 23], ["arka-lastik", -169, 67]];
+  const spots = [["on-lastik", -169, -385], ["fren", -216, -262], ["jant", -58, -318], ["gidon", -272, -238], ["pedal", -84, -132], ["zincir", -118, -62], ["sele", -271, -80], ["vites", -64, 23], ["arka-lastik", -169, 67]];
   let now = "arka-lastik";
   const marks = $(".marks");
   for (const [id, x, y] of spots) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "mark"; b.dataset.id = id;
     b.style.left = `${(x + 330) / 3.3}%`; b.style.top = `${(y + 448) / 5.66}%`;
-    b.addEventListener("click", () => { now = id; draw(); });
+    b.addEventListener("click", () => { now = id; near(true); draw(); });
+    b.addEventListener("focus", () => { if (closer && b.matches(":focus-visible")) near(true, id); }); // never focus what is out of the picture
     marks.append(b);
   }
+
+  // The camera. Where the stage is too low for a close-up, the whole bike stays.
+  const stage = $("#bisiklet"), bike = $(".bike"), back = $("#back"), ride = $("#ride");
+  let closer = false;
+  // Frame the part itself, together with its ring, not the ring alone. Shares of the drawing, measured once, whole.
+  const whole = bike.getBoundingClientRect(), frames = new Map(spots.map(([id, x, y]) => {
+    const r = $(`#p-${id}`).getBoundingClientRect(), mx = (x + 330) / 330, my = (y + 448) / 566;
+    const l = Math.min((r.left - whole.left) / whole.width, mx), t = Math.min((r.top - whole.top) / whole.height, my), w = Math.max((r.right - whole.left) / whole.width, mx) - l, h = Math.max((r.bottom - whole.top) / whole.height, my) - t;
+    return [id, { x: l + w / 2, y: t + h / 2, w, h }];
+  }));
+  function near(on, id = now) {
+    closer = on && innerHeight >= 600;
+    stage.classList.toggle("close", closer); ride.hidden = !closer;
+    const room = stage.clientWidth, low = ride.offsetTop + parseFloat(getComputedStyle(ride).translate.split(" ")[1] ?? 0) - bike.offsetTop, f = frames.get(id);
+    const zoom = closer ? Math.max(1.35, Math.min(room < 600 ? 2.1 : 1.8, room * 0.86 / (f.w * bike.offsetWidth), low * 0.86 / (f.h * bike.offsetHeight))) : 1;
+    bike.style.setProperty("--near", zoom);
+    bike.style.transform = closer ? `translate(${room / 2 - bike.offsetLeft - f.x * bike.offsetWidth * zoom}px, ${low / 2 - f.y * bike.offsetHeight * zoom}px) scale(${zoom})` : "";
+  }
+  back.addEventListener("click", () => { near(false); $(`.mark[data-id="${now}"]`).focus({ preventScroll: true }); });
+  const PARTS = { "on-lastik": "Ön lastik", fren: "Fren", jant: "Jant", gidon: "Gidon", pedal: "Pedal", zincir: "Zincir", sele: "Sele", vites: "Vites", "arka-lastik": "Arka lastik" };
+  const beside = n => spots[(spots.findIndex(s => s[0] === now) + n + spots.length) % spots.length][0];
+  const step = n => { now = beside(n); near(true); draw(); };
+  $("#prev").addEventListener("click", () => step(-1)); $("#next").addEventListener("click", () => step(1));
+  addEventListener("resize", () => near(closer));
 
   function draw() {
     for (const b of $$(".mark")) {
@@ -45,8 +70,10 @@
     add.textContent = job.box.checked ? "Fişten çıkar" : "Fişe ekle";
     add.setAttribute("aria-pressed", job.box.checked);
     add.classList.toggle("quiet", job.box.checked);
-    go.classList.toggle("quiet", !list.length);
-    go.textContent = same ? "Fişi aç" : booked ? "Fişi güncelle" : sum ? `Saat seç, ${lira(sum)}` : "Saat seç";
+    go.classList.toggle("quiet", !job.box.checked); // one loud button at a time
+    const running = document.createElement("small"); running.textContent = list.length ? `${list.length} iş, ${lira(sum)}` : "";
+    go.replaceChildren(same ? "Fişi aç" : booked ? "Fişi güncelle" : "Saat seç", ...(list.length ? [" ", running] : []));
+    $("#next-name").textContent = PARTS[beside(1)]; $("#prev").setAttribute("aria-label", `Önceki parça: ${PARTS[beside(-1)]}`);
     $("#bar-sum").hidden = !list.length && !booked;
     $("#bar-sum").textContent = same ? `${dayName(booked.day)} ${clock(booked.at)}` : `${list.length} iş, ${lira(sum)}`;
     $("#go-late").hidden = !!list.length || !!booked; // the bar already offers it

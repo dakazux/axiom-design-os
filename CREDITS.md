@@ -7,6 +7,8 @@ AXIOM was built as an original synthesis, inspired by:
 - OWASP Top 10:2025 — security checklist categories; see https://owasp.org/Top10/2025/
 - OWASP Agentic Skills Top 10 (draft) — names of the risks in the skill check
 - Snyk, ToxicSkills (February 2026) — figures on public skills
+- The spring in `motion.mjs` is the textbook damped oscillator; naming it by period and
+  bounce follows a common convention in UI animation libraries
 - Google web-vitals (Apache-2.0) — thresholds and how INP and CLS are defined
 - Design Tokens Community Group, Format 2025.10 — token file format
 - Rauno Freiberg (interfaces) and Emil Kowalski — craft-floor interaction principles

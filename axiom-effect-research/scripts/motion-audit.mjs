@@ -7,6 +7,7 @@
 // Exit: 0 clean | 1 failures | 2 usage
 import { readFileSync, writeFileSync } from "node:fs";
 import { requirePlaywright, toUrl, parseArgs, open, MOBILE, DESKTOP } from "./browser.mjs";
+import { decoder, descend, loudness, opening, vocabulary } from "./choreography.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const target = args._[0] ?? args.url;
@@ -167,6 +168,22 @@ try {
   if (blankText.length) add("fail", "hidden-without-js", `${blankText.length}x: ${blankText.slice(0, 3).join(", ")}`);
   await plain.close();
 
+  // The page as a performance. Numbers for a conversation: only waiting blocks.
+  const read = await decoder(browser), signature = spec?.effects?.find(e => e.signature && e.selector && e.trigger);
+  const [way, start, words, loud] = await Promise.all([
+    descend(browser, url, read), opening(browser, url),
+    (async () => { const page = await browser.newPage(MOBILE); await open(page, url); return vocabulary(page); })(),
+    signature ? loudness(browser, url, signature, read) : null
+  ]);
+  report.choreography = { ...way, opening: start, curves: words.curves.map(c => c[0]), times: words.times.map(t => t[0]), signature: loud };
+  if (way.dead >= 1.5) add(way.dead >= 3 ? "fail" : "warn", "dead-scroll", `${way.dead} screens of scrolling change nothing, from screen ${way.deadFrom + 1}; a pinned part must show something new at least every screen`);
+  if (start.headline > 1000) add(start.headline > 2500 ? "fail" : "warn", "slow-headline", `the headline is still arriving after ${Math.round(start.headline)}ms; have it in place within 900`);
+  if (words.curves.length > 4) add("warn", "many-curves", `${words.curves.length} different curves (${words.curves.slice(0, 5).map(([c, el]) => `${c.slice(0, 32)} on ${el}`).join("; ")}); arrive, move, leave and one spring are enough (motion.mjs)`);
+  if (words.times.length > 6) add("warn", "many-durations", `${words.times.length} different durations: ${words.times.map(t => t[0]).join(", ")}ms; name six at most (motion.mjs)`);
+  if (words.curves.some(([c]) => c === "ease")) add("warn", "default-curve", `${words.curves.find(([c]) => c === "ease")[1]} moves with "ease", which is what you get when nobody chose`);
+  if (loud !== null && loud < 0.12) add("warn", "signature-quiet", `${signature.name} changes ${Math.round(loud * 100)}% of a phone screen; people will not remember it (references/effects.md, "Is the signature big enough")`);
+  if (way.density.length >= 4 && Math.max(...way.density) < Math.min(...way.density) * 1.35) add("warn", "flat-rhythm", `all ${way.density.length} screens are equally full (${way.density.map(d => Math.round(d * 100)).join(", ")}); let one be nearly empty, or one be packed`);
+
   // Spec versus browser
   if (spec) {
     const effects = spec.effects ?? [];
@@ -179,16 +196,18 @@ try {
       await open(page, url);
       const spot = page.locator(effect.triggerSelector ?? effect.selector).first();
       if (!await spot.count()) { add("fail", "spec-missing-element", `${effect.name}: ${effect.triggerSelector ?? effect.selector}`); await page.close(); continue; }
-      const sampling = page.evaluate(async selector => {
+      const sampling = page.evaluate(async ([selector, acted]) => {
+        const before = new Set(acted ? document.getAnimations() : []); // still running from the opening, not an answer to the tap
         for (let i = 0; i < 90; i++) {
-          for (const el of document.querySelectorAll(selector)) for (const a of el.getAnimations({ subtree: true })) {
+          for (const el of document.querySelectorAll(selector)) for (const a of el.getAnimations({ subtree: true }).sort((a, b) => (b.effect.target === el) - (a.effect.target === el))) { // the named element first, then its parts
+            if (before.has(a)) continue;
             const t = a.effect.getTiming(), frames = a.effect.getKeyframes();
             return { durationMs: typeof t.duration === "number" ? t.duration : null, easing: t.easing !== "linear" ? t.easing : frames[0]?.easing ?? "linear", scrollDriven: a.timeline !== document.timeline };
           }
           await new Promise(requestAnimationFrame);
         }
         return null;
-      }, effect.selector);
+      }, [effect.selector, ["click", "hover"].includes(effect.trigger)]);
       await page.waitForTimeout(50);
       if (effect.trigger === "load") await page.reload().catch(() => {});
       else if (effect.trigger === "click") await spot.tap({ timeout: 2000 }).catch(e => add("fail", "spec-trigger", `${effect.name}: ${e.message.split("\n")[0]}`));
@@ -216,6 +235,7 @@ const show = p => p ? `${p.average} fps, p95 ${p.p95ms}ms` : "not measured";
 const went = p => p?.travel ? ` over ${Math.round(p.travel)}px` : " (page does not scroll)";
 console.log(`Motion Audit: ${failed.length ? "FAIL" : "PASS"}  (${failed.length} failures, ${issues.length - failed.length} warnings)`);
 console.log(`  mobile ${show(report.profiles.mobile?.fps)}${went(report.profiles.mobile)} (CPU ${throttle}x slower) | desktop ${show(report.profiles.desktop?.fps)}${went(report.profiles.desktop)} | blank page ${show(report.baseline)}`);
+if (report.choreography) { const c = report.choreography; console.log(`  ${c.screens} phone screens, filled ${c.density.map(d => Math.round(d * 100)).join(" / ")}% | ${c.curves.length} curves, ${c.times.length} durations${c.signature === null ? "" : ` | signature moves ${Math.round(c.signature * 100)}% of the screen`}`); }
 for (const i of issues) console.log(`  ${i.level.toUpperCase()}  ${i.id}: ${i.detail}`);
 if (!spec) console.log("  No --spec given, so nothing was compared with the design intent.");
 process.exitCode = failed.length ? 1 : 0;

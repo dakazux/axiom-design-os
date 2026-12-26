@@ -12,6 +12,11 @@ Open the files in `effects/` directly in a browser. No dependencies, no build.
 | `deck.html` | throws | choosing, browsing one at a time | comparing | small |
 | `scrub.html` | drags | objects, time, ageing, before/after | things without a second side | small |
 | `relief.html` | drags, scrolls | surfaces, craft, print, stone, metal | text over 8 letters | WebGL |
+| `camera.html` | scrolls | one drawing with parts worth visiting: a plan, machine, map, section | subjects without a drawing | none |
+| `headline.html` | scrolls | a sentence that is the idea | long titles, tools people open daily | none |
+| `crossing.html` | taps a link | lists whose items have their own page | different origins | none |
+| `grains.html` | ploughs, scrolls | salt, seeds, votes, readings | anything not made of many | small |
+| `sound.html` | taps | tools used without looking | being the signature | small |
 | `press.html` | presses | every control | being the signature, except in minimal work | none |
 
 ## Making a recipe yours
@@ -34,7 +39,19 @@ and is forgotten. Check on a phone screenshot taken mid-gesture:
 - It follows the thumb while the thumb moves, not only after a tap.
 - The visitor's choice leaves a lasting change they can see from arm's length.
 - Someone could describe it to a friend in one sentence.
-Two of the four at least. If it still feels quiet, enlarge this one; do not add a second.
+Two of the four at least. The audit measures the first one: with `"signature": true` in the
+spec it prints how much of a phone screen moves, and warns under 12%. For comparison:
+`camera` 100%, `relief` 70%, `collapse` 55%, `deck` 27%. The repair shop in `examples/`
+went from 5% (a part wobbles) to about 40% (the drawing comes closer, then it wobbles). If it still feels quiet, enlarge this one; do not add a second.
+
+## When the view comes closer
+Two outside reviewers liked the close-up and still preferred the old page for use. What
+was missing:
+- The next part stays within reach and has a name ("Saddle >"), and one word goes back to
+  the whole.
+- Frame the part itself, not its marker, and choose the zoom from its size.
+- Text stands on its own ground from the first frame. No line may cross the price mid-move.
+- The camera arrives first, then the part acts. Both at once and neither is seen.
 
 ## Two traps on touch
 - With `touch-action: pan-y` the browser may take over a drag and send
@@ -43,6 +60,7 @@ Two of the four at least. If it still feels quiet, enlarge this one; do not add 
   for 6px of movement along its own axis before following.
 
 ## Known limits
+- `crossing.html` needs iOS 18.2; before that the link simply opens.
 - Scroll-driven recipes need iOS 26. Older phones get the still version.
 - `relief.html` blurs its height map with canvas `filter`; where that is missing
   the edge is harder, nothing breaks.

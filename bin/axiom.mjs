@@ -4,7 +4,7 @@
 //   npx github:dakazux/axiom-design-os init [--ci] [--no-browser] [--dry] [--force]
 //   npx github:dakazux/axiom-design-os gate <page> [gate options]
 //   npx github:dakazux/axiom-design-os <script> ...    tell, mobile, craft, access,
-//        vitals, motion, code, color, tokens, deal, memory, rehearse, skills
+//        vitals, motion, character, code, color, tokens, deal, memory, rehearse, skills
 //   npx github:dakazux/axiom-design-os mcp             MCP server on stdio
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."), source = join(root, ".agents/skills");
 const [command, ...rest] = process.argv.slice(2);
-const S = "axiom/scripts/", SCRIPTS = { gate: `${S}gate.mjs`, tell: `${S}tell-score.mjs`, mobile: `${S}mobile-audit.mjs`, craft: `${S}craft-audit.mjs`, access: `${S}access-audit.mjs`, vitals: `${S}vitals-audit.mjs`, code: `${S}code-audit.mjs`, color: `${S}color.mjs`, tokens: `${S}tokens.mjs`, deal: `${S}deal.mjs`, memory: `${S}memory.mjs`, rehearse: `${S}rehearse.mjs`, motion: "axiom-effect-research/scripts/motion-audit.mjs", skills: "axiom-gatekeeper/scripts/skill-audit.mjs" };
+const S = "axiom/scripts/", SCRIPTS = { gate: `${S}gate.mjs`, tell: `${S}tell-score.mjs`, mobile: `${S}mobile-audit.mjs`, craft: `${S}craft-audit.mjs`, access: `${S}access-audit.mjs`, vitals: `${S}vitals-audit.mjs`, code: `${S}code-audit.mjs`, color: `${S}color.mjs`, tokens: `${S}tokens.mjs`, deal: `${S}deal.mjs`, memory: `${S}memory.mjs`, rehearse: `${S}rehearse.mjs`, motion: "axiom-effect-research/scripts/motion-audit.mjs", character: "axiom-effect-research/scripts/motion.mjs", skills: "axiom-gatekeeper/scripts/skill-audit.mjs" };
 
 if (command === "init") {
   const has = f => rest.includes(f), dry = has("--dry"), did = [], left = [];
