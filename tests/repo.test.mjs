@@ -41,3 +41,17 @@ test("skill names match their folders and every referenced file exists", () => {
     }
   }
 });
+
+test("gate.md names every rule a script can report, with the weight it has", () => {
+  const skill = ".agents/skills/axiom", doc = readFileSync(`${skill}/references/gate.md`, "utf8"), named = new Set([...doc.matchAll(/`([\w-]+)`/g)].map(m => m[1])), ids = new Set();
+  const scripts = ["tell-score", "mobile-audit", "craft-audit", "access-audit", "honesty-audit", "color", "code-audit", "vitals-audit"].map(f => `${skill}/scripts/${f}.mjs`);
+  for (const file of [...scripts, ".agents/skills/axiom-effect-research/scripts/motion-audit.mjs"]) {
+    const source = readFileSync(file, "utf8");
+    for (const [, id] of source.matchAll(/["'](?:fail|warn)["'],\s*(?:"(?:type|language)",\s*)?["']([a-z0-9][\w-]*\w)["']/g)) ids.add(id);
+    for (const [, id] of source.matchAll(/^\s*"([a-z-]+)": \[(?:\d|")/gm)) ids.add(id);
+  }
+  assert.ok(ids.size > 130, `only ${ids.size} rules found; did the scripts change how they report?`);
+  assert.deepEqual([...ids].filter(id => !named.has(id)), []);
+  const weights = Object.fromEntries([...readFileSync(scripts[0], "utf8").matchAll(/^\s*"([a-z-]+)": \[\d+, (\d+),/gm)].map(m => [m[1], m[2]]));
+  for (const [id, weight] of Object.entries(weights)) assert.ok(doc.includes(`| \`${id}\` | ${weight} |`), `${id} weighs ${weight}`);
+});

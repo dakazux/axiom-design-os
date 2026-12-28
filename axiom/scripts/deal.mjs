@@ -59,16 +59,16 @@ const DECK = {
     ["status-colours", "i", "Colour carries state only. A page with nothing to report is almost monochrome."]
   ],
   material: [
-    ["macro", "ce", "Extreme close-ups. Scale is lost first, then explained."],
-    ["cutouts", "ec", "Objects cut from their background, sitting on the page and overlapping type."],
+    ["macro", "ce", "Extreme close-ups. Scale is lost first, then explained. Needs real photographs."],
+    ["cutouts", "ec", "Objects cut from their background, sitting on the page and overlapping type. Photographs, or paper shapes that never pretend to be one."],
     ["drawn-lines", "eim", "Line drawings with one stroke weight, explaining how the thing works."],
     ["real-interface", "i", "True interface fragments at true size, with plausible data. No device frames."],
     ["documents", "ei", "The subject's own papers: receipts, plans, labels, logs, reproduced as they are."],
     ["type-only", "em", "No pictures. The words carry it, so the words must be good."],
-    ["surface", "cm", "One physical surface, lit and slightly moving, with type pressed into or lying on it."],
-    ["sequence", "ce", "The same view many times: hours, stages, iterations. The difference is the story."],
+    ["surface", "cm", "One physical surface, lit and slightly moving, with type pressed into or lying on it. Needs a scan or photograph of the real one."],
+    ["sequence", "ce", "The same view many times: hours, stages, iterations. The difference is the story. Photographed or drawn, all by one hand."],
     ["diagram-true", "im", "One accurate diagram drawn from real numbers, big enough to read on a phone."],
-    ["people-at-work", "ce", "Hands and tools, mid-task, never looking at the camera."]
+    ["people-at-work", "ce", "Hands and tools, mid-task, never looking at the camera. Needs real photographs."]
   ],
   signature: [
     ["collapse", "cem", "effects/collapse.html: the opening title becomes the bar, tied to scroll."],
@@ -132,4 +132,5 @@ else {
     console.log(`\nHAND ${"ABC"[i]}`);
     for (const [axis, card] of Object.entries(hand)) console.log(`  ${axis.padEnd(12)} ${card[0]}: ${card[2]}`);
   });
+  console.log("\nNo photographs? A material that needs them does not count as your one swap. Do not draw a photograph by code (directions.md, \"Images\").");
 }

@@ -127,6 +127,21 @@ run("text over text blocks, a cut word warns, tight headlines do neither", async
   assert.deepEqual(fine.ids.filter(i => i.startsWith("text-")), []);
 });
 
+run("a finger on a word must choose that word", async () => {
+  const foods = ["onion", "bread", "carrot", "melon"].map(f => `<li><a href="#${f}"><span>${f}</span></a></li>`).join("");
+  const list = "ul{list-style:none;margin:0;padding:0}li{height:58px}a{display:block;height:58px;color:#111;text-decoration:none}span{font:900 96px/58px serif}";
+  const wrong = await node(join(A, "mobile-audit.mjs"), page(list, `<h1>Cut</h1><ul>${foods}</ul>`));
+  assert.equal(wrong.code, 1); assert.match(wrong.out, /wrong-target: 3x a finger on "onion" takes "bread"/, "tall letters reach into the next row");
+  const row = await mobile(page(`${list}a>*{pointer-events:none}`, `<h1>Cut</h1><ul>${foods}</ul>`)); assert.ok(!row.ids.includes("wrong-target"), "the row takes the touch");
+});
+
+run("covered controls warn; skip links, chips, whole-card links and doubles are fine", async () => {
+  const lid = await node(join(A, "mobile-audit.mjs"), page(".g{position:fixed;inset:0}", '<h1>Book</h1><p><a href="#a">Reserve a place</a></p><div class="g"></div>')); assert.match(lid.out, /covered-control: "Reserve a place" under <div class="g">/);
+  const fine = await mobile(page(".skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.chip input{position:absolute;opacity:0}.chip span{display:inline-block;padding:14px}article{position:relative}article a::after{content:'';position:absolute;inset:0}article button{position:relative;z-index:1;min-height:44px}.twin{position:relative}.twin a{display:block;padding:12px}.twin div{position:absolute;inset:0}",
+    '<a class="skip" href="#m">Skip to the list</a><h1 id="m">Kiln</h1><label class="chip"><input type="radio" name="s"><span>Small shelf</span></label><label class="chip"><input type="radio" name="s"><span>Large shelf</span></label><article><h2><a href="#b">Bowls</a></h2><p>Up to 20 cm</p><button>Keep</button></article><div class="twin"><a href="#c">Cups</a><div><a href="#c">Cups</a></div></div>'));
+  assert.deepEqual(fine.ids.filter(i => /wrong-target|covered-control/.test(i)), []);
+});
+
 run("text hidden by a scrolling window is not a collision", async () => {
   const r = await mobile(page(".w{overflow:hidden;height:60px}.w p{margin:0;transform:translateY(-50px)}h1{font-size:40px;margin:0}", "<h1>Saatini seç</h1><div class=w><p>İş fişi</p></div>"));
   assert.ok(!r.ids.includes("text-overlap"));
@@ -138,4 +153,17 @@ run("dialogs are opened and audited, local stylesheets can be read", async () =>
   const r = await node(join(A, "mobile-audit.mjs"), file);
   assert.match(r.out, /ios-focus-zoom: with dialog#fis open/);
   assert.doesNotMatch(r.out, /safe-area|unreadable-css/);
+});
+
+run("a page that only breaks between phone and desktop is caught", async () => {
+  const css = "body{margin:16px;font:17px/1.5 Georgia,serif}@media(min-width:860px) and (max-width:1100px){main{width:1200px}}", body = "<main><h1>Four tables left</h1><p>Come before eight.</p></main>";
+  assert.ok((await mobile(page(css, body))).ids.includes("horizontal-overflow"));
+  assert.deepEqual((await mobile(page(css.replace("1200px", "auto"), body))).ids, []);
+});
+
+run("every screen lands on two sheets", async () => {
+  const file = page("body{margin:16px;font:17px/1.5 Georgia,serif}main{height:2600px}", "<main><h1>Four tables left</h1><p>Come before eight.</p></main>"), dir = join(tmp, "sheets");
+  const { screenshots } = JSON.parse((await node(join(A, "mobile-audit.mjs"), file, "--shots", dir, "--json")).out);
+  assert.deepEqual(screenshots.slice(0, 2).map(f => f.split(/[\\/]/).pop()).sort(), ["sheet-phone.png", "sheet-wide.png"]);
+  for (const name of ["sheet-phone.png", "sheet-wide.png", "mobile-screen-3.png"]) assert.ok(readdirSync(dir).includes(name), name);
 });

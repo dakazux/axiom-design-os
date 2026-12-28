@@ -10,7 +10,8 @@ durmasını engeller ve önce telefon için tasarlar.
 2. **Parmak için efektler.** Kaydırma, savurma ve basmayla çalışan 14 tarif. Her biri
    dokunmatik girdiyle sınanır, hiçbiri kütüphane istemez.
 3. **Ölçen kapılar.** Sayfa gerçek tarayıcıda açılır; sonuç tek puan değil, profildir.
-   Sonra biri ekran görüntülerine gerçekten bakar.
+   Sonra sayfayı yapmamış iki kişi bakar: biri tasarımı yargılar, biri sayfayı yanlış bir
+   şey söylerken yakalamaya çalışır.
 
 ## Kurulum
 
@@ -30,6 +31,8 @@ npx github:dakazux/axiom-design-os gate sayfa.html
 |---|---|
 | `gate sayfa.html` | bütün denetimler, tek profil |
 | `honesty sayfa.html --report rapor.md` | sahte geri sayım, uydurma stok, gizli "reddet" |
+| `look sayfa.html --do "tap Ekle; fill Ad = Ada"` | sayfayı parmakla kullanır, her adımı tek resimde gösterir |
+| `eyes review sayfa.html`, `eyes behaviour sayfa.html` | sayfayı yapmamış birine verilecek görevler: tasarım ve davranış |
 | `listen sayfa.html --do "button:Ekle; press"` | sayfayı görmeden, yalnızca duyarak gezer |
 | `color build --brands markalar.json` | çok marka, tek anlam katmanı, her marka için kanıtlı kontrast |
 | `tokens guide tokens.css --out tokens.md` | ajanın renk uydurmaması için token rehberi |

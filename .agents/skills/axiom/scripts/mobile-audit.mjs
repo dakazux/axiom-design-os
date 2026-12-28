@@ -6,9 +6,9 @@
 //   node mobile-audit.mjs <file.html|url> [--shots dir] [--json]
 //
 // Exit: 0 clean (warnings allowed) | 1 failures | 2 usage
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { addRules, requirePlaywright, toUrl, parseArgs, open, walk, MOBILE, DESKTOP } from "./browser.mjs";
+import { addRules, requirePlaywright, toUrl, parseArgs, open, sheet, walk, MOBILE, DESKTOP } from "./browser.mjs";
 
 const args = parseArgs(process.argv.slice(2), ["json"]);
 if (!args._[0]) {
@@ -66,6 +66,45 @@ function collisions() {
     }
   }));
   return { over: [...new Set(over)], cut: items.filter(i => i.cut).map(i => i.label) };
+}
+
+// Whose is the spot under the finger? Letters taller than their row reach into the next
+// one, and then the lower half of a word chooses its neighbour. Touches the body of every
+// control's own letters at three heights, in the middle of the screen.
+async function aim() {
+  const CONTROL = "a[href], button, input:not([type=hidden]), select, textarea, summary, label, [role=button], [role=tab], [role=switch], [role=radio], [role=checkbox], [role=option], [role=menuitem]";
+  const owner = el => { const c = el?.closest?.(CONTROL); return c?.matches("label") ? c.control ?? c : c ?? null; };
+  const name = el => `"${(el.textContent.trim() || el.getAttribute("aria-label") || el.value || el.name || el.tagName).replace(/\s+/g, " ").trim().slice(0, 28)}"`;
+  const shown = el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const turned = el => { for (let p = el; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p), m = s.transform === "none" ? null : new DOMMatrix(s.transform); if (s.writingMode !== "horizontal-tb" || (m && (Math.abs(m.b) > 0.02 || Math.abs(m.c) > 0.02))) return true; } return false; };
+  const live = el => { const r = el.getBoundingClientRect(); return r.width > 6 && r.height > 6 && shown(el) && !el.disabled && !el.closest("[inert], [aria-hidden=true]") && getComputedStyle(el).pointerEvents !== "none"; };
+  const pen = new OffscreenCanvas(1, 1).getContext("2d"), frame = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+  const room = document.querySelector("dialog[open], [popover]:popover-open") ?? document, wrong = [], covered = [], home = scrollY;
+  for (const el of [...room.querySelectorAll(CONTROL)].slice(0, 80)) {
+    if (!live(el)) continue;
+    el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }); await frame();
+    if (!live(el)) continue;
+    const spots = [], texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      const node = texts.currentNode, box = node.parentElement; if (!node.data.trim() || !shown(box) || turned(box)) continue;
+      const s = getComputedStyle(box), range = document.createRange(); range.selectNodeContents(node);
+      // The box of a text is as tall as its font says. The letters stand on the baseline inside it.
+      pen.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+      const m = pen.measureText(/\p{Ll}/u.test(node.data) && s.textTransform !== "uppercase" ? "x" : "H");
+      for (const r of range.getClientRects()) if (r.width > 6 && r.height > 6) {
+        const k = r.height / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent), base = r.top + m.fontBoundingBoxAscent * k;
+        for (const y of [0.1, 0.5, 0.9]) for (const x of [0.15, 0.5, 0.85]) spots.push([r.left + r.width * x, base - m.actualBoundingBoxAscent * k * (1 - y)]);
+      }
+    }
+    if (!spots.length) { const r = el.getBoundingClientRect(); spots.push([r.left + r.width / 2, r.top + r.height / 2]); }
+    const hits = spots.filter(([x, y]) => x > 0 && y > 0 && x < innerWidth && y < innerHeight).map(([x, y]) => document.elementFromPoint(x, y));
+    // The same words on both means a second layer of the same control, not a neighbour.
+    const other = hits.map(owner).filter(o => o && o !== owner(el) && !o.contains(el) && !el.contains(o) && name(o) !== name(el));
+    if (other.length) wrong.push(`${name(el)} takes ${name(other[0])}`);
+    else if (hits.length && hits.filter(h => !owner(h)).length > hits.length / 2) { const lid = hits.find(h => h && !owner(h)); covered.push(`${name(el)} under <${lid ? `${lid.tagName.toLowerCase()} class="${lid.getAttribute("class") ?? ""}"` : "nothing"}>`); }
+  }
+  scrollTo({ top: home, behavior: "instant" });
+  return { wrong, covered };
 }
 
 function inspect() {
@@ -174,6 +213,11 @@ const crash = async (page, where) => {
   if (over.length && !issues.some(i => i.id === "text-overlap")) add("fail", "text-overlap", `${where}: ${over.slice(0, 2).join("; ")}`);
   if (cut.length && !issues.some(i => i.id === "text-cut")) add("warn", "text-cut", `${where}: ${cut.slice(0, 3).join(", ")}; fine only if the crop is meant`);
 };
+const touch = async (page, where) => {
+  const { wrong, covered } = await page.evaluate(aim);
+  if (wrong.length) add("fail", "wrong-target", `${where}${wrong.length}x a finger on ${wrong.slice(0, 3).join("; ")}. Letters reach out of their row: let the row take the touch (pointer-events: none on what is inside)`);
+  if (covered.length) add("warn", "covered-control", `${where}${covered.slice(0, 3).join("; ")}; fine only if that layer passes the touch on`);
+};
 // A page that lays itself out in script needs a moment after its size changed.
 const resize = async (page, size) => { await page.setViewportSize(size); await page.waitForTimeout(350); };
 const shoot = async (page, name, options = {}) => {
@@ -193,7 +237,7 @@ try {
     // What a visitor meets while scrolling. Effects are true here, unlike in the
     // full-page picture, where scroll-driven parts are frozen and fixed bars hidden.
     const screens = await phone.evaluate(() => Math.ceil(document.documentElement.scrollHeight / innerHeight));
-    for (let i = 1; i < Math.min(screens, 6); i++) {
+    for (let i = 1; i < Math.min(screens, 8); i++) {
       await phone.evaluate(async n => { scrollTo({ top: innerHeight * 0.9 * n, behavior: "instant" }); await new Promise(done => setTimeout(done, 250)); }, i);
       await shoot(phone, `mobile-screen-${i + 1}`);
     }
@@ -212,6 +256,7 @@ try {
     if (gone.length) add("warn", "hidden-by-browser-bars", `at 390x664, how phones open a link, this is gone: "${gone[0].slice(0, 60)}"`);
     await phone.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await shoot(phone, "mobile-first-screen-bars");
+    await touch(phone, "");
     await resize(phone, MOBILE.viewport);
   }
   // Sheets and menus are where the task gets finished, so open each one too.
@@ -224,6 +269,7 @@ try {
     const known = new Set(issues.map(x => x.id + x.detail));
     issues.push(...(await phone.evaluate(inspect)).filter(x => !known.has(x.id + x.detail)).map(x => ({ ...x, detail: `with ${label} open: ${x.detail}` })));
     await shoot(phone, `mobile-panel-${i + 1}`);
+    await touch(phone, `with ${label} open: `);
     // Close by element, since an open dialog no longer matches the selector.
     await phone.evaluate(() => { for (const el of document.querySelectorAll("dialog[open]")) el.close(); for (const el of document.querySelectorAll("[popover]")) if (el.matches(":popover-open")) el.hidePopover(); });
     await phone.waitForTimeout(50);
@@ -249,8 +295,22 @@ try {
     await crash(desk, "820px tablet");
     await desk.evaluate(() => scrollTo(0, 0));
     await shoot(desk, "tablet-first-screen");
+    // Between the sizes everybody tests: small laptops, turned tablets, half a window.
+    for (const width of [1180, 1024, 900, 768, 640]) {
+      await resize(desk, { width, height: 800 });
+      const wide = await desk.evaluate(overflow);
+      if (wide) { add("fail", "horizontal-overflow", wide); break; }
+    }
     await resize(desk, DESKTOP.viewport);
     await shoot(desk, "desktop-full", { fullPage: true });
+    if (shots) {
+      // Two sheets show every screen for the price of three single pictures.
+      const long = await desk.evaluate(() => document.documentElement.scrollHeight), file = name => join(shots, `${name}.png`);
+      const part = (name, width, height, from) => existsSync(file(name)) && saved.includes(file(name)) ? [{ png: readFileSync(file(name)), name: `${name}${from ? ", further down" : ""}`, width, height, from }] : [];
+      const hand = ["mobile-first-screen-bars", ...[2, 3, 4, 5, 6, 7, 8].map(n => `mobile-screen-${n}`), ...[1, 2, 3, 4].map(n => `mobile-panel-${n}`)];
+      const wide = [...part("desktop-first-screen", 800, 500), ...part("tablet-first-screen", 373, 500), ...part("mobile-landscape", 395, 183), ...Array.from({ length: Math.min(8, Math.ceil(long / 1600)) }, (_, i) => part("desktop-full", 391, Math.min(500, Math.ceil((long - i * 1600) / 3.2)), i * 500)).flat()];
+      for (const [name, frames] of [["sheet-phone", hand.flatMap(n => part(n, 390, n.endsWith("bars") ? 664 : 844))], ["sheet-wide", wide]]) { await sheet(browser, frames, file(name)); saved.unshift(file(name)); }
+    }
   }
 } finally {
   await browser.close();

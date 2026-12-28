@@ -98,6 +98,25 @@ on the real pairs, in sunlight terms: 4.5:1 is the floor for text, not the goal.
 - Delete the first sentence of every paragraph and see if anything is lost.
 
 ## Images
-Use the client's own, or make true diagrams, or go type-only. If you cannot get a
-real picture, change the material card. A grey box or a stock handshake is worse
-than a page designed to need no picture.
+**A photograph or a drawing, never a photograph drawn by code.** In December 2026 seventeen fresh
+agents looked at five pages made without photographs. Eleven called what they saw "a little
+machine-made". Ten of the eleven pointed at a picture first, not at layout, type or words, and
+nine of those meant paper, steel, rust, water or bread made by a script and dressed as real.
+What gave it away:
+- grain that is equally dense everywhere, noise poured into an outline and cut off at its edge
+- soft bevels, airbrushed shade, a drop shadow
+- drops like marbles, all with the same highlight from the same side
+- two hands on one page: a crude flat icon beside a lit object, shiny drops on a flat drawing
+
+So, in this order:
+1. **Ask for one real picture.** The hands, the tool, the place. Tell the user it is worth more
+   than anything you can draw, and leave its place ready. A generated photograph of a real shop,
+   product or person is an invented fact, not a stand-in.
+2. **Or draw, and let it be a drawing:** flat shapes in the page's own inks, one line weight, a
+   cut-out, a section, a diagram from real numbers. Shade with a second ink, never with a blur.
+   One knife page threw its rendered steel away for that. From then on, the only picture anybody
+   called machine-made was the one that had kept its gloss: drops and rust on a wet blade.
+3. **Or no picture.** Change the material card. A grey box or a stock handshake is worse than a
+   page that needs none.
+
+One hand draws them all: same line, same inks, from the largest picture to the last icon.

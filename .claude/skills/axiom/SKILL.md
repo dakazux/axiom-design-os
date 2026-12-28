@@ -13,7 +13,8 @@ direction and the second with measurements plus your own eyes on screenshots.
 
 ## Order
 
-`$AXIOM` is the folder this file is in.
+`$AXIOM` is the folder this file is in. Read a reference when you reach its step, not before,
+and never the source of a script: `references/gate.md` has every command, rule, limit and way out.
 
 1. **Recall.** `node $AXIOM/scripts/memory.mjs list`. Brand decisions there are settled.
 2. **Design Read.** Five lines, before any code (`references/design-read-template.md`).
@@ -32,20 +33,24 @@ direction and the second with measurements plus your own eyes on screenshots.
    and type. `eyes.mjs openings a.html b.html --question "..."`; someone who did not build
    them chooses.
 6. **Build at 390px first**, then widen (`references/mobile.md`,
-   `references/craft-floor.md`, `references/states.md`). Real copy from the start.
+   `references/craft-floor.md`, `references/states.md`). Real copy from the start. A picture is a
+   photograph or an honest drawing, never a photograph drawn by code (`directions.md`, "Images").
 7. **Motion.** Use the `axiom-effect-research` skill. One signature, driven by the
    thumb on phones and big enough to remember; the audit measures it. Start from its
    tested recipes and one motion character.
-8. **Use it.** Before any gate, do the visitor's main task by touch in Playwright, at
-   390px, start to finish, with a screenshot per step. Then do it badly: overshoot,
-   skip a field, go back. Fix what made you pause (`references/critique.md`, part 0).
+8. **Use it.** Before any gate, do the visitor's main task by touch, start to finish:
+   `node $AXIOM/scripts/look.mjs <page> --do "tap Reserve; fill Name = Ada; tap Send"` puts every
+   step on one picture. Then do it badly: overshoot, skip a field, go back. Fix what made
+   you pause (`references/critique.md`, part 0).
 9. **Gate.** `node $AXIOM/scripts/gate.mjs <file|url> --spec motion-spec.json --tokens tokens.css`
-   reports a profile (tell, hand, craft, access, honest, colour, speed, motion) and saves
-   screenshots. Add `--src <folder>` for the code, `--task task.json` for a rehearsal,
-   `--strict` to prove no step was skipped.
-10. **Critique.** Open every screenshot and follow `references/critique.md`. Then
-   `eyes.mjs review <page>` prints the task for a reviewer who did not build it. Fix what
-   they name, return to 9, ask again. Three rounds at most; then the user decides.
+   reports a profile (tell, hand, craft, access, honest, colour, speed, motion) and puts every
+   screen on two sheets. Add `--src <folder>` for the code, `--task task.json` for a rehearsal,
+   `--strict` to prove no step was skipped. While fixing, run only the row that failed.
+10. **Critique.** Open the two sheets and follow `references/critique.md`. Then ask two people
+   who did not build it, at the same time: `eyes.mjs review <page>` (is it good?) and
+   `eyes.mjs behaviour <page>` (does it ever say something false?). Fix what both name in one
+   go, return to 9 once, and stop. Ask for another review only if the last one would not ship
+   it. Three at most; then the user decides.
 11. **Security.** Fill the table in `references/owasp-2025-checklist.md`. A static
    page may answer most rows with `out-of-scope` and a reason. No empty cells.
 12. **Memory.** Record what was decided and what it rests on
@@ -90,7 +95,9 @@ means *not verified*, so say that rather than "passed".
 ## Done means
 
 `gate.mjs --strict` open: Design Read, OWASP table, memory, an outside choice between two
-openings and an outside review with Idea and Type at 2. Never sign for the reviewer. If you
-cannot start one, ask the user to look; if nobody can, the gate stays closed and you say so. Tell
-the user the score, what the critique changed, what stays unverified (iOS Safari
-and real devices, unless you used one), and which content is placeholder.
+openings, an outside review with Idea and Type at 2, and an answer to everything the behaviour
+look found wrong. "Machine-made" from one person asks a second (`eyes.mjs second`); the gate
+closes when both name the same thing. Never sign for any of them. If you cannot start one, ask
+the user to look; if nobody can, the gate stays closed and you say so. Tell the user the score,
+what the looks changed, what you kept and why, what stays unverified (iOS Safari and real
+devices, unless you used one), and which content is placeholder.

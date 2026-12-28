@@ -68,7 +68,7 @@ const count = (r, word) => (r.output.match(new RegExp(`^  ${word}  `, "gm")) ?? 
 for (const r of profile) {
   r.result = r.code === 0 ? "pass" : r.code === 2 || r.code === 3 ? "not verified" : r.code === 15 ? "refactor" : "blocked";
   r.failures = r.name === "task" ? (r.output.match(/^  STUCK/gm) ?? []).length : count(r, "FAIL"); r.warnings = count(r, "WARN");
-  r.note = r.name === "tell" ? r.output.match(/\d+\/100/)?.[0] ?? "" : r.name === "task" ? r.output.match(/\d+ of \d+ finished/)?.[0] ?? "" : `${r.failures} failures, ${r.warnings} warnings`;
+  r.note = r.name === "tell" ? r.output.match(/\d+\/100/)?.[0] ?? "" : r.name === "task" ? `${r.output.match(/\d+ of \d+ finished/)?.[0] ?? ""}${r.warnings ? `, ${r.warnings} warnings` : ""}` : `${r.failures} failures, ${r.warnings} warnings`;
 }
 console.log(profile.map(r => r.output).join("\n\n"));
 console.log("\nPROFILE");
