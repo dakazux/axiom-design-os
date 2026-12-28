@@ -11,7 +11,7 @@ Open the files in `effects/` directly in a browser. No dependencies, no build.
 | `sheet.html` | taps, flicks away | detail, filters, booking, index | a first message or a cookie wall | small |
 | `deck.html` | throws | choosing, browsing one at a time | comparing | small |
 | `scrub.html` | drags | objects, time, ageing, before/after | things without a second side | small |
-| `relief.html` | drags, scrolls | surfaces, craft, print, stone, metal | text over 8 letters | WebGL |
+| `relief.html` | drags, scrolls | surfaces, craft, print, stone, metal; feed it a scan or photograph of the real one | text over 8 letters, a surface made up by code: it reads as a bevel filter | WebGL |
 | `camera.html` | scrolls | one drawing with parts worth visiting: a plan, machine, map, section | subjects without a drawing | none |
 | `headline.html` | scrolls | a sentence that is the idea | long titles, tools people open daily | none |
 | `crossing.html` | taps a link | lists whose items have their own page | different origins | none |
@@ -53,11 +53,14 @@ was missing:
 - Text stands on its own ground from the first frame. No line may cross the price mid-move.
 - The camera arrives first, then the part acts. Both at once and neither is seen.
 
-## Two traps on touch
+## Three traps on touch
 - With `touch-action: pan-y` the browser may take over a drag and send
   `pointercancel`. That is not a release: restore the value the drag started from.
 - A control in the scroll path must not change when a thumb passes over it. Wait
   for 6px of movement along its own axis before following.
+- Big letters reach out of their row. On one winning page a finger on the lower half of a word
+  chose the word below, for six of seven. Let the row take the touch (`pointer-events: none` on
+  what is inside it); the phone audit checks it as `wrong-target`.
 
 ## Known limits
 - `crossing.html` needs iOS 18.2; before that the link simply opens.

@@ -123,9 +123,21 @@ run("rehearsal: a fake button stops the keyboard and the reader, not the thumb",
   assert.deepEqual(fake, { thumb: true, keyboard: false, reader: false }); assert.deepEqual(real, { thumb: true, keyboard: true, reader: true });
 });
 
+run("rehearsal: whoever is in a hurry taps twice, leaves and comes back", async () => {
+  const dir = fresh(), guard = readFileSync(join(A, "../references/states.md"), "utf8").match(/```js\n([\s\S]*?)```/)[1];
+  const page = (before, after) => html("", `<script>${before}</script><main><h1>Knives</h1><div id="one"><button onclick="one.hidden=true;two.hidden=false">Order the big one</button></div><div id="two" hidden><button onclick="extra.textContent='and a small one'">Add a small one</button></div><p id="extra"></p>
+    <section><label>Name <input id="who" oninput="say()"></label><p id="sum">For nobody yet</p><button>Send</button></section></main><script>function say() { sum.textContent = who.value ? "For " + who.value : "For nobody yet"; } ${after}</script>`);
+  put(dir, "bare.html", page("", "")); put(dir, "kept.html", page(guard, "addEventListener('pageshow', say)"));
+  put(dir, "task.json", JSON.stringify({ goal: "order", steps: [{ tap: "Order the big one" }, { fill: { Name: "Ada" } }, { tap: "Send" }] }));
+  const r = await node(dir, join(A, "rehearse.mjs"), "task.json", "bare.html", "kept.html", "--only", "hasty"), [, bare, kept] = r.out.split(/^\w+\.html:.*$/m);
+  assert.equal(r.code, 0, "a warning, not a dead end");
+  assert.match(bare, /WARN {2}hasty: a quick second tap on "Order the big one" lands on "Add a small one"/); assert.match(bare, /WARN {2}hasty: left and came back: .* now it says "For nobody yet" instead of "For Ada"/);
+  assert.doesNotMatch(kept, /WARN/);
+});
+
 run("the example's whole booking works under every condition", async () => {
   const r = await node(process.cwd(), join(A, "rehearse.mjs"), join(WORKSHOP, "task.json"), join(WORKSHOP, "index.html"));
-  assert.equal(r.code, 0, r.out);
+  assert.equal(r.code, 0, r.out); assert.match(r.out, /7 of 7 finished/); assert.doesNotMatch(r.out, /WARN/);
 });
 
 run("the example's close-up keeps every part within reach", async () => {
@@ -181,7 +193,7 @@ run("strict gate asks for the papers", async () => {
   const dir = fresh(); cpSync(WORKSHOP, join(dir, "w"), { recursive: true });
   const papers = async () => (await node(dir, join(A, "gate.mjs"), "w/index.html", "--strict", "--spec", "w/motion-spec.json", "--report", "r.json")).out.match(/^Papers: .*(\n {2}FAIL.*)*/m)[0];
   assert.match(await papers(), /3 failures/);
-  assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(dir, "r.json"), "utf8")).profile), ["tell", "hand", "craft", "access", "honest", "papers", "speed", "motion"]);
+  assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(dir, "r.json"), "utf8")).profile), ["tell", "hand", "craft", "access", "honest", "papers", "eyes", "speed", "motion"]);
 });
 
 run("the example passes the keyboard walk and axe-core", async () => {

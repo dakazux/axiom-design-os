@@ -73,6 +73,8 @@ Everything in `mobile.md` is part of this floor. `mobile-audit.mjs` measures mos
 - [ ] Paying, sending, booking: the exact outcome is shown before, a receipt after
 - [ ] Deleting names what is lost
 - [ ] Empty, loading, partial and error states exist (`states.md`)
+- [ ] A changed choice reaches every place that mentions it, also after leaving and coming back;
+      a quick second tap does nothing (`states.md`, "After the first answer")
 - [ ] Nothing from the "Never" list in `states.md`
 
 ## Weight

@@ -249,4 +249,10 @@
   else if (old) for (const id of old.ids) if (jobs.has(id)) jobs.get(id).box.checked = true;
   draw(); look();
   if (location.hash === "#fis") openSheet(false);
+  // Back from another page, the browser fills the fields in after all this has run. Read them again.
+  addEventListener("pageshow", () => {
+    const chosen = name => $(`input[name=${name}]:checked`, sheet)?.value;
+    if (sheet.open) { day = chosen("gun") ?? day; at = chosen("saat") ? +chosen("saat") : at; refill(); }
+    draw();
+  });
 })();

@@ -112,3 +112,35 @@ export async function walk(page) {
 
 /** Add CSS from outside. A style tag would be refused by a page with a strict policy. */
 export const addRules = (page, css) => page.evaluate(css => { const sheet = new CSSStyleSheet(); sheet.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; }, css);
+
+const ROLES = ["button", "link", "checkbox", "radio", "tab", "switch", "menuitem", "option"];
+/** Where a finger can get: not parked beside the page like a skip link. A hidden tick box counts by its label. */
+const inReach = el => { const box = el.labels?.[0] ?? el, r = box.getBoundingClientRect(); return r.width > 1 && r.height > 1 && r.right > 0 && r.bottom + scrollY > 0 && getComputedStyle(box).clipPath !== "inset(50%)"; };
+/** The first of a list that a visitor can see, one in reach before one that is not. */
+export async function visible(list, any = true) {
+  let parked = null;
+  for (let i = 0, n = Math.min(await list.count(), 12); i < n; i++) { const one = list.nth(i); if (!(await one.isVisible())) continue; if (await one.evaluate(inReach)) return one; parked ??= one; }
+  return any ? parked : null;
+}
+/** What a visitor means by "tap Reserve": a control with that name, else its label, else plain text. */
+export async function findTap(page, name) {
+  for (const any of [false, true]) {
+    for (const exact of [true, false]) for (const role of ROLES) { const hit = await visible(page.getByRole(role, { name, exact }), any); if (hit) return { hit, named: true }; }
+    const label = await visible(page.locator("label", { hasText: name }), any);
+    if (label) return { hit: label, named: true };
+  }
+  const text = await visible(page.getByText(name));
+  return text ? { hit: text, named: false } : null;
+}
+
+/**
+ * Many screens on one picture, each at its true size or smaller. One look at a sheet costs
+ * a reader about a quarter of what the same screens cost one by one.
+ * frames: { png: Buffer, name, width, height, from } with `from` the part of a long picture to show.
+ */
+export async function sheet(browser, frames, path, width = 1640) {
+  const page = await browser.newPage({ viewport: { width, height: 400 } });
+  await page.setContent(`<body style="margin:0;padding:12px;box-sizing:border-box;background:#8a8a8a;color:#fff;font:600 15px/22px system-ui;display:flex;flex-wrap:wrap;gap:14px">${frames.map(f => `<div style="width:${f.width}px"><p style="margin:0;height:22px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${f.name.replace(/[&<]/g, c => `&#${c.charCodeAt()};`)}</p><div style="height:${f.height}px;overflow:hidden"><img width="${f.width}" style="display:block;margin-top:${-(f.from ?? 0)}px" src="data:image/png;base64,${f.png.toString("base64")}"></div></div>`).join("")}`);
+  await page.waitForFunction(() => [...document.images].every(i => i.complete && i.naturalWidth));
+  await page.screenshot({ path, fullPage: true }); await page.close();
+}

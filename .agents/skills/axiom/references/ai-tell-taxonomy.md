@@ -1,4 +1,4 @@
-# AI Design Tells: 33 items, 0-100 Tell Score
+# AI Design Tells: 34 items, 0-100 Tell Score
 
 Lower is better. The score counts recognisable defaults; it does not measure
 beauty. A blank page scores 0. That is why `critique.md` comes after it.
@@ -17,18 +17,8 @@ beauty. A blank page scores 0. That is why `critique.md` comes after it.
 - 15-30: REFACTOR (exit 15)
 - under 15: PASS (exit 0)
 
-## Weights and detector ids
-
-| Weight | Ids |
-|---|---|
-| 12 | `violet-gradient` `gradient-text` `card-trio` `neon-dark` `cream-terracotta` |
-| 10 | `glow-cta` |
-| 8 | `violet-accent` `emoji-icon` `centered-hero` `eyebrow` `uniform-reveal` `vague-headline` |
-| 6 | `glass` `soft-shadow` `pill-badge` `accent-word` `bento` `pill-nav` `stock-serif` `italic-serif` `default-face` `staccato-copy` `stat-row` `cursor-follower` |
-| 4 | `status-dot` `cream-ground` `pure-black` `single-radius` `numbered-labels` `logo-marquee` `grain-overlay` |
-
-Judged by eye, not by script: 9, 16, 23, 24. The Severity column below is the
-original 1-5 impression; the table above is what the script uses.
+Ids, weights and what exactly the script sees: `gate.md`. Judged by eye, not by script: 9, 16,
+23, 24, 34. The Severity column below is the original 1-5 impression, not the weight.
 
 ## Wave 1 (2023–2024)
 
@@ -84,8 +74,11 @@ Added from reading generated pages, not from a survey. Treat as provisional.
 | 31 | Endless logo marquee | 2 | Warn | A still list, or nothing |
 | 32 | Dot, ring or spotlight chasing the mouse | 3 | Warn | The system cursor, or a label naming the action ("drag") |
 | 33 | Film grain over the whole page | 2 | Warn | Texture on the one thing that is made of it |
+| 34 | A photograph drawn by code: even grain, soft bevels, airbrushed shade | 5 | No script can see it | A real picture, or a drawing that admits it (`directions.md`, "Images") |
 
 32 and 33 come from "make it look premium" lists. One of them alone still passes.
+34 is what seven of eight reviewers named first when they called a page of our second comparison
+"a little machine-made". It is the strongest tell we know today, and no detector finds it.
 
 ## Waivers
 `--waive id:reason` keeps a finding visible but out of the score. For facts the

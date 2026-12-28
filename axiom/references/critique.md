@@ -1,14 +1,33 @@
 # Critique: look at it, and prove it
 
-The scripts catch known faults. They cannot see that a page is dull. Open every
-file the gate saved (`.axiom/shots/`), phone first, and answer in writing.
+The scripts catch known faults. They cannot see that a page is dull, or that it gives the
+wrong advice. Open `.axiom/shots/sheet-phone.png`, then `sheet-wide.png`: every screen on two
+pictures, for the price of three. A single file only for a detail. Answer in writing.
 
-Best done by someone who did not build it: the `axiom-design-review` agent if it is
-installed, or any subagent given only the screenshots, the gate output, the Design
-Read and this file. Not your reasoning.
+## Two people who did not build it
+First you, then they, both at the same time. Each command writes the task into a file and prints
+the one line that starts a fresh agent on it: `axiom-design-review` if it is installed, any
+other, or a person. Not your reasoning, not your doubts. Their answers are saved word for word.
+
+| Command | They ask | Before |
+|---|---|---|
+| `eyes.mjs review <page>` | Would somebody save a picture of this? | the gate has made the sheets |
+| `eyes.mjs behaviour <page>` | Does it ever tell a visitor something false? | the main task works |
+
+- Run `rehearse.mjs task.json <page>` before. Its hasty visitor finds in seconds what an agent
+  needs minutes for: a second tap that takes something else, words that no longer fit the form
+  after coming back. The behaviour look costs more than the review, so ask for it once per page.
+- Collect both answers, fix everything in one go, run the gate once more. That is the end if the
+  review would ship the page. What we paid for in our second comparison: 17 and 23% of all
+  tokens went into rounds after the gate had already been open.
+- A finding marked "wrong" gets an answer: `eyes.mjs answer 2 --fixed "what changed, and how I
+  walked it again"`, or `--kept "why"`, which the user will read.
+- One person says "machine-made": `eyes.mjs second <page>` asks somebody who does not know that
+  there is a doubt, and only at the end whether both mean the same thing. If they do, the gate
+  stays closed until that thing is gone; it is usually a picture. One voice alone does not close it.
 
 ## 0. Use it
-From the walk through the main task, answer:
+From the walk through the main task (`look.mjs`), answer:
 - How many taps and fields from landing to done? Which could go?
 - Is the promise that matters most to this visitor on the first phone screen?
 - After every action, is the *consequence* visible next to the finger? A wheel that
@@ -48,12 +67,13 @@ No job: delete.
 | Copy | Does it say things only this subject could say? |
 | Use | Was the main task quick, precise and finished properly? |
 
-0 absent, 1 ordinary, 2 someone would screenshot it. Pass: 11 of 16, no zeros.
-Idea and Type need a 2. First drafts usually land at 7-9. If yours scored 14, look again.
+0 absent, 1 ordinary, 2 someone would screenshot it. Pass: 11 of 16, no zeros, and a 2 for Idea
+and Type. First drafts usually land at 7-9. If yours scored 14, look again.
 
 A tell score of 0 is no argument here. In our own blind comparison, pages that scored 0 and
-4 were still called "a little machine-made" by people who only looked. Builders who judged
-themselves missed all of it: find someone else to do this part.
+4 were still called "a little machine-made" by judges who only looked. One builder had
+noticed: it gave its own type a 1, wrote "not a poster by itself", added up 14 of 16 and
+shipped. Seeing a flaw and passing anyway is why your own score does not open the gate.
 
 ## 3. Predict: what will go wrong
 For the main task, one thumb, first visit: where does the person hesitate, what will
@@ -75,6 +95,8 @@ Fix all three, run the gate again, look again.
 rhythm only: fixed bars are hidden and scroll effects are frozen in it.
 
 ## Common misses
+- A photograph drawn by code: what seven of eight reviewers named first when they called a page
+  "a little machine-made" (`directions.md`, "Images")
 - One orphan word on the last headline line, or a break inside a phrase
 - Desktop that is a phone layout with empty sides
 - Everything the same distance apart
@@ -82,6 +104,7 @@ rhythm only: fixed bars are hidden and scroll effects are frozen in it.
 - Landscape: does the pinned part fit in 390px of height?
 - Dots and marks at small sizes: `i` and `ı`, `ş` and `s` must differ at a glance
 - The same information offered twice
+- An old answer that lives on: they changed their mind, the receipt did not
 - The end of the page: does it finish, or stop at a grey footer?
 - Long names, empty lists, errors (`states.md`)
 

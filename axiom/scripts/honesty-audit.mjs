@@ -26,7 +26,8 @@ export const CHECKS = {
   "hidden-renewal": ["a free trial that does not say what follows", "Consumer Rights Directive Art. 6 and 8", true],
   "back-trap": ["Back does not leave the page", "UCPD Art. 5-9, case by case", false],
   "exit-popup": ["a dialog opens when the visitor turns to leave", "UCPD Art. 5-9, case by case", false],
-  "unnamed-assistant": ["a chat that does not say who answers", "AI Act Art. 50(1), since 2 August 2026", false]
+  "unnamed-assistant": ["a chat that does not say who answers", "AI Act Art. 50(1), since 2 August 2026", false],
+  "dead-contact": ["a number or an address nobody can reach", "E-Commerce Directive Art. 5(1)(c)", false]
 };
 const ASK = ["Is every price complete from the first screen on, fees and delivery included?", "Can a contract be left through the same channel and in as few steps as it was entered?", "Is there a withdrawal function where the law gives a right to withdraw (EU: since 19 June 2026)?", "Are reviews and ratings real, and is it said how that is checked?", "Is a choice that was refused once left alone afterwards?", "Are advertisements marked as such?"];
 
@@ -86,6 +87,10 @@ function standing() {
   if (trial && !/(then|after(wards)?|renews?|sonra(sında)?|yenilenir|ardından)[^.]{0,60}([€$£₺]\s?\d|\d\s?(€|\$|£|₺|tl\b))|no (credit )?card|kart (bilgisi )?(gerekmez|istemez)|free forever|does not renew|yenilenmez/i.test(text(document.body))) out.push(["warn", "hidden-renewal", `"${text(trial).slice(0, 50)}": say beside it what it costs afterwards and when, or that nothing follows`]);
   const chat = [...document.querySelectorAll("[class*=chat i], [id*=chat i], [aria-label*=chat i], [aria-label*=sohbet i], [aria-label*=asistan i], [aria-label*=assistant i]")].find(el => shown(el) && (el.matches("button, a, iframe, textarea, input") || el.querySelector("textarea, input[type=text], input:not([type])")));
   if (chat) { const near = `${text(chat)} ${chat.getAttribute("aria-label") ?? ""} ${chat.title ?? ""} ${text(chat.closest("section, aside, dialog, form"))}`; if (!/\bAI\b|\bA\.I\.|artificial|automated|\bbot\b|chatbot|yapay zek|otomatik|\b(our|real) (team|people|staff)|a person|ekibimiz|bir insan/i.test(near)) out.push(["warn", "unnamed-assistant", `<${chat.tagName.toLowerCase()}> "${near.trim().slice(0, 40)}": say before the first message whether software or a person answers`]); }
+  // Names kept for examples (RFC 2606, 6761), numbers kept for films, and rows of one digit.
+  const nobody = s => /@([\w-]+\.)*(example(\.(com|net|org))?|invalid|test)\b/i.test(s) || (/^(tel|sms):|wa\.me\/|whatsapp\.com\/send/i.test(s) && /(\d)\1{6}|1234567|55501\d\d$|1632960\d{3}$|2079460\d{3}$|7700900\d{3}$/.test(s.replace(/[?&](text|body|subject)=.*$/i, "").replace(/\D/g, "")));
+  const dead = [...new Set([...document.querySelectorAll("a[href]")].map(a => a.getAttribute("href")).concat(document.body.textContent.match(/[\w.+-]+@[\w.-]+\w/g) ?? []).filter(nobody).map(s => s.replace(/^(mailto|tel|sms):|^https?:\/\//i, "").replace(/[?&](text|body|subject)=.*$/i, "")))];
+  if (dead.length) out.push(["warn", "dead-contact", `${dead.slice(0, 4).join(", ")}: nobody answers there. Say so in your report, and mark it in the source`]);
   return out;
 }
 

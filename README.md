@@ -15,7 +15,8 @@ Three ideas do the work:
 3. **Gates that measure.** The page is opened in Chromium as a phone and a desktop.
    Tells, contrast, tap targets, line length, page weight, frame rate, reduced motion
    and the motion spec are read from the running page. The result is a profile, not
-   one flattering number. Then someone has to look at the screenshots.
+   one flattering number. Then two people who did not build it look: one judges the design,
+   one tries to catch the page saying something false.
 
 ## Install
 
@@ -58,10 +59,10 @@ Then ask for a page, or call `/axiom`.
 | Row | Asks |
 |---|---|
 | tell | does it look generated? |
-| hand | does it work for a thumb, at 320px, in landscape? |
+| hand | does it work for a thumb, at 320px, in landscape? does a finger on a word get that word? |
 | craft | type, language, honesty |
 | access | keyboard, focus, names, text spacing (WCAG 2.2) |
-| honest | is the countdown real, is the number made up, can people refuse and leave? |
+| honest | is the countdown real, is the number made up, can people refuse and leave, does anybody answer that phone? |
 | speed | LCP, INP, CLS, page weight on a slow phone |
 | motion | frame rate, reduced motion, the motion spec, and whether the signature is big enough to notice |
 | colour, code, task, papers | with `--tokens`, `--src`, `--task`, `--strict` |
@@ -79,7 +80,9 @@ Or from a checkout, with `npm run axiom -- <command>`:
 | `gate`, `tell`, `mobile`, `craft`, `access`, `honesty`, `vitals`, `motion`, `code` | one audit, or all |
 | `access page.html --report acr.md` | draft conformance report, 55 WCAG 2.2 criteria |
 | `honesty page.html --report honesty.md` | dark patterns caught in the act, and the EU rule each one touches |
-| `rehearse task.json a.html b.html` | one task under six conditions, variants compared |
+| `rehearse task.json a.html b.html` | one task under seven conditions, variants compared |
+| `look page.html --do "tap Reserve; fill Name = Ada; back"` | uses the page with a finger, tells what changed after each step, puts all steps on one picture |
+| `eyes openings a.html b.html --question "..."`, `eyes review page.html`, `eyes behaviour page.html` | the looks of people who did not build it; `gate --strict` stays closed without them |
 | `listen page.html --do "button:Add; press"` | walk the page by ear: only what a screen reader would be told |
 | `deal --register cinematic` | three directions to choose from |
 | `color build --seed "#1f6f5c"` | one colour in, a checked token system out |
@@ -143,11 +146,12 @@ until a page needs them. `axiom-design-review` is a separate reviewer agent.
 
 [superpowers](https://github.com/obra/superpowers) teaches an agent how to work: ask, plan, test,
 review. It has no design skill. AXIOM is about how the result looks, feels under a thumb and
-measures. They do not get in each other's way, and you can install both.
+measures.
 
-We compared them blind, two briefs and three judges. **AXIOM 2.2 lost, five verdicts to one:** better
-at finishing the task (9.2 against 7.5), weaker first impression (7.8 against 9.1). What we
-learned went into 2.3, which has not been compared yet. Numbers, method and limits:
+We compare them blind: two new briefs each time, three judges, shuffled letters.
+**AXIOM 2.2 lost, five verdicts to one. AXIOM 2.4 won, six to none,** ahead on average in all
+seven scores, at almost twice the tokens. Installing both cost the most and never beat AXIOM alone.
+Two briefs are a small test, and the judges were agents. Numbers, method and limits:
 [docs/benchmark.md](docs/benchmark.md).
 
 ## What it is not

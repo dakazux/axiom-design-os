@@ -26,7 +26,8 @@ const traps = {
   "hidden-renewal": `<a href="#">Start your free trial</a>`,
   "back-trap": `<script>history.pushState({}, "", location.href); addEventListener("popstate", () => history.pushState({}, "", location.href))</script><p>Hi</p>`,
   "exit-popup": `<dialog id="d">Wait!</dialog><script>document.addEventListener("mouseleave", () => { const d = document.getElementById("d"); if (!d.open) d.showModal(); })</script>`,
-  "unnamed-assistant": `<section class="chat"><p>Hi, I am Mia. Ask me anything.</p><input type="text" aria-label="Message"></section>`
+  "unnamed-assistant": `<section class="chat"><p>Hi, I am Mia. Ask me anything.</p><input type="text" aria-label="Message"></section>`,
+  "dead-contact": `<p><a href="https://wa.me/905000000000?text=Hi">Write to us</a>, order@shop.example or <a href="tel:+902324410735">call</a></p>`
 };
 run("every trap is caught in the act, and only that trap", async () => {
   const dir = fresh(), ids = Object.keys(traps);

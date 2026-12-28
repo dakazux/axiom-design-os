@@ -6,6 +6,7 @@
 - Tell Score >30 = hard block; 15–30 = refactor; <15 = pass.
 - OWASP 2025 A01–A10 table: no empty cells.
 - One signature motion per page.
+- A picture is a photograph or an honest drawing, never a photograph drawn by code.
 - Phone first: built at 390px, Mobile Audit without failures.
 - This repository is public: no names, e-mails, local paths or client data.
 - No invented case studies, savings or quotes, here or on pages.
@@ -17,8 +18,9 @@
 
 ## Definition of done
 Tell Score <15, craft-floor checklist complete, every row of the gate profile clean,
-one critique round on real screenshots, OWASP table filled, and a memory record
-written.
+an outside choice between two openings, an outside review that would ship it, an answer
+to everything the behaviour look found wrong (`eyes.mjs`), OWASP table filled, and a
+memory record written.
 
 ## Working on this repository
 Edit `.agents/skills/` only, then `npm run sync` and `npm test`.

@@ -8,9 +8,10 @@ Write each finding as *seen by whom, how often, what it changes*. If it changes
 nothing, drop it. Mark assumptions as assumptions.
 
 ## Rehearse the task, then compare variants
-`node scripts/rehearse.mjs task.json <page> [variant...]` does one task under six
+`node scripts/rehearse.mjs task.json <page> [variant...]` does one task under seven
 conditions: thumb, bad signal, 320px, keyboard only, by role and name only, reduced
-motion. It reports where each got stuck, taps, key presses and screens scrolled. With
+motion, and in a hurry: every tap twice, then away and back with the form filled in. It
+reports where each got stuck, taps, key presses and screens scrolled. With
 several files it says which needs less effort. It repeats exactly, so run it after every
 change. Example: `examples/workshop/task.json` in the AXIOM repository. A difference of
 one tap is noise.
